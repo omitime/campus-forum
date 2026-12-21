@@ -20,5 +20,8 @@ public interface UserDao {
 
     User insert(User user);
 
+    /** 更新用户信息（改昵称用）。 */
+    void update(User user);
+
     long count();
 }

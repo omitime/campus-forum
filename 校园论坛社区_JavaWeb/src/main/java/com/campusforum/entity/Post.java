@@ -21,11 +21,16 @@ public class Post implements Serializable {
     private String content;
     private long authorId;
     private String authorName;
+    private String authorUsername;
     private boolean pinned;
     private boolean featured;
     private boolean deleted;
     private int replyCount;
     private int viewCount;
+    private int likeCount;
+    private int watchCount;
+    private boolean liked;
+    private boolean watched;
     private Date createdAt;
     private Date updatedAt;
     private String deleteReason;
@@ -96,6 +101,14 @@ public class Post implements Serializable {
         this.authorName = authorName;
     }
 
+    public String getAuthorUsername() {
+        return authorUsername;
+    }
+
+    public void setAuthorUsername(String authorUsername) {
+        this.authorUsername = authorUsername;
+    }
+
     public boolean isPinned() {
         return pinned;
     }
@@ -134,6 +147,38 @@ public class Post implements Serializable {
 
     public void setViewCount(int viewCount) {
         this.viewCount = viewCount;
+    }
+
+    public int getLikeCount() {
+        return likeCount;
+    }
+
+    public void setLikeCount(int likeCount) {
+        this.likeCount = likeCount;
+    }
+
+    public int getWatchCount() {
+        return watchCount;
+    }
+
+    public void setWatchCount(int watchCount) {
+        this.watchCount = watchCount;
+    }
+
+    public boolean isLiked() {
+        return liked;
+    }
+
+    public void setLiked(boolean liked) {
+        this.liked = liked;
+    }
+
+    public boolean isWatched() {
+        return watched;
+    }
+
+    public void setWatched(boolean watched) {
+        this.watched = watched;
     }
 
     public Date getCreatedAt() {

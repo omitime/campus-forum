@@ -94,6 +94,9 @@ p { margin: 0; }
     font-size: 13px;
 }
 
+a.user-chip { text-decoration: none; }
+a.user-chip:hover { background: rgba(255, 255, 255, .28); text-decoration: none; }
+
 .avatar-dot {
     width: 26px;
     height: 26px;
@@ -354,6 +357,94 @@ p { margin: 0; }
 .error-page h1 { margin: 10px 0 6px; }
 .error-page p { color: var(--muted); margin-bottom: 20px; }
 
+/* ---------------- 我的页面 ---------------- */
+
+.profile-card { display: flex; flex-direction: column; gap: 16px; }
+.profile-top { display: flex; align-items: center; gap: 14px; }
+.avatar-lg { width: 52px; height: 52px; font-size: 22px; color: #fff; background: var(--primary); }
+.profile-nickname { font-size: 22px; font-weight: 800; }
+.nickname-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nickname-form label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.nickname-form .input { flex: 1; min-width: 180px; max-width: 320px; }
+
+.reply-notice-list { display: flex; flex-direction: column; gap: 10px; }
+.reply-notice { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow); }
+.reply-notice-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.reply-notice-time { margin-left: auto; }
+.reply-notice-content { margin-top: 6px; font-size: 14px; color: var(--text); }
+
+/* ---------------- 消息通知：评论 + 私信 ---------------- */
+
+.msg-page-title { margin: 8px 0 16px; }
+.msg-page-title h1 { font-size: 30px; }
+
+.msg-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+.msg-cat { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    background: #fff; border-radius: 16px; padding: 16px 8px; box-shadow: var(--shadow); color: var(--text); }
+a.msg-cat:hover { text-decoration: none; box-shadow: 0 14px 32px rgba(20, 60, 130, .12); }
+.msg-cat.is-empty { opacity: .75; }
+.msg-cat-icon { width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; font-size: 18px; font-weight: 700; color: #fff; }
+.msg-cat-like { background: #ff9c6e; }
+.msg-cat-comment { background: #3b8cff; }
+.msg-cat-eye { background: #52c41a; }
+.msg-cat-sys { background: #9254de; }
+.msg-cat-name { font-size: 14px; font-weight: 600; }
+.msg-cat-count { font-size: 12px; }
+.msg-cat-badge { position: absolute; top: 8px; right: calc(50% - 36px); min-width: 18px; height: 18px;
+    line-height: 18px; padding: 0 5px; border-radius: 999px; background: #ff4d4f; color: #fff;
+    font-size: 11px; font-weight: 700; text-align: center; }
+
+.msg-section-head { margin-top: 4px; }
+.conv-list { display: flex; flex-direction: column; gap: 12px; }
+.conv-card { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 16px;
+    padding: 16px 18px; box-shadow: var(--shadow); color: inherit; }
+.conv-card:hover { text-decoration: none; box-shadow: 0 14px 32px rgba(20, 60, 130, .12); }
+.conv-avatar { position: relative; flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%;
+    background: #e8f1ff; color: var(--primary); font-size: 22px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; }
+.conv-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; line-height: 18px;
+    padding: 0 5px; border-radius: 999px; background: #ff4d4f; color: #fff; font-size: 11px;
+    font-weight: 700; text-align: center; }
+.conv-main { flex: 1; min-width: 0; }
+.conv-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.conv-name { font-size: 16px; font-weight: 700; color: var(--text); }
+.conv-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.conv-last { display: block; margin-top: 4px; font-size: 13px; color: var(--muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-end { text-align: center; color: var(--muted); font-size: 12px; margin: 22px 0 8px; }
+
+.msg-pagehead { margin: 6px 0 18px; }
+.msg-pagehead-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.msg-pagehead h1 { font-size: 28px; }
+.msg-readall { display: inline-block; background: #fff; border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+
+.comment-notice-list { display: flex; flex-direction: column; gap: 12px; }
+.comment-notice { display: flex; gap: 14px; background: #fff; border-radius: 16px; padding: 16px 18px;
+    box-shadow: var(--shadow); color: inherit; }
+.comment-notice:hover { text-decoration: none; box-shadow: 0 14px 32px rgba(20, 60, 130, .12); }
+.comment-avatar { position: relative; flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%;
+    background: #e8f1ff; color: var(--primary); font-size: 22px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; }
+.comment-dot { position: absolute; top: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background: #ff4d4f; }
+.comment-main { flex: 1; min-width: 0; }
+.comment-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.comment-title { font-size: 17px; font-weight: 700; }
+.comment-date { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.comment-text { display: block; margin-top: 5px; font-size: 14px; color: var(--text); }
+.comment-post { display: block; margin-top: 4px; font-size: 12px; color: var(--primary); }
+
+.chat-list { display: flex; flex-direction: column; gap: 10px; background: #fff; border-radius: 16px;
+    padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.chat-row { display: flex; flex-direction: column; align-items: flex-start; max-width: 70%; }
+.chat-row.me { align-self: flex-end; align-items: flex-end; }
+.chat-bubble { background: #f1f5fb; border-radius: 14px; padding: 10px 14px; white-space: pre-wrap; word-break: break-word; }
+.chat-row.me .chat-bubble { background: var(--primary); color: #fff; }
+.chat-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.chat-form { display: flex; gap: 10px; }
+.chat-form .input { flex: 1; }
+
 /* ---------------- 响应式 ---------------- */
 
 @media (max-width: 720px) {
@@ -365,4 +456,5 @@ p { margin: 0; }
     .latest-row { flex-direction: column; align-items: flex-start; gap: 2px; }
     .form-card, .auth-card { padding: 22px 18px; }
     .post-meta .meta-right { margin-left: 0; width: 100%; }
+    .msg-cats { grid-template-columns: repeat(2, 1fr); }
 }

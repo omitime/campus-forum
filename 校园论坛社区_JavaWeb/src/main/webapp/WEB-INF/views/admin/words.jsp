@@ -3,9 +3,9 @@
 
 <div class="page-head">
     <div>
-        <a class="back-link" href="${ctx}/admin">← 返回管理后台</a>
+        <a class="back-link" href="${ctx}/admin">返回管理后台</a>
         <h1>敏感词管理</h1>
-        <p class="muted">共 ${fn:length(words)} 条。发帖 / 回帖命中敏感词时，会自动替换为等长 “*”。</p>
+        <p class="muted">共 ${fn:length(words)} 条</p>
     </div>
 </div>
 
@@ -49,10 +49,6 @@
         </c:forEach>
         </tbody>
     </table>
-</div>
-
-<div class="hint-box">
-    匹配前会做归一化（去空白 / 零宽、全角转半角、转小写），像 “代 考” “ＤＡＩ考” 这样的绕过写法也能命中。
 </div>
 
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

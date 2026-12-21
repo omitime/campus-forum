@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -31,7 +32,7 @@ public class JdbcUserDao implements UserDao {
                 user.setPasswordHash(rs.getString("password_hash"));
                 user.setNickname(rs.getString("nickname"));
                 user.setRole(rs.getString("role"));
-                user.setCreatedAt(rs.getTimestamp("created_at"));
+                user.setCreatedAt(toDate(rs.getTimestamp("created_at")));
             }
             rs.close();
             ps.close();
@@ -59,7 +60,7 @@ public class JdbcUserDao implements UserDao {
                 user.setPasswordHash(rs.getString("password_hash"));
                 user.setNickname(rs.getString("nickname"));
                 user.setRole(rs.getString("role"));
-                user.setCreatedAt(rs.getTimestamp("created_at"));
+                user.setCreatedAt(toDate(rs.getTimestamp("created_at")));
             }
             rs.close();
             ps.close();
@@ -86,7 +87,7 @@ public class JdbcUserDao implements UserDao {
                 user.setPasswordHash(rs.getString("password_hash"));
                 user.setNickname(rs.getString("nickname"));
                 user.setRole(rs.getString("role"));
-                user.setCreatedAt(rs.getTimestamp("created_at"));
+                user.setCreatedAt(toDate(rs.getTimestamp("created_at")));
                 list.add(user);
             }
             rs.close();
@@ -140,5 +141,27 @@ public class JdbcUserDao implements UserDao {
             e.printStackTrace();
             return 0;
         }
+    }
+
+    // 更新用户信息（改昵称用）
+    public void update(User user) {
+        try {
+            Connection conn = DBUtil.getConnection();
+            String sql = "update t_user set nickname = ?, password_hash = ?, role = ? where id = ?";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, user.getNickname());
+            ps.setString(2, user.getPasswordHash());
+            ps.setString(3, user.getRole());
+            ps.setLong(4, user.getId());
+            ps.executeUpdate();
+            ps.close();
+            conn.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static Date toDate(java.sql.Timestamp ts) {
+        return ts == null ? null : new Date(ts.getTime());
     }
 }

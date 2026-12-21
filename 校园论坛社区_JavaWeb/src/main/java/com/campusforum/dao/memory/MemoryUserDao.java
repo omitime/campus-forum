@@ -55,4 +55,15 @@ public class MemoryUserDao implements UserDao {
     public long count() {
         return db.users().size();
     }
+
+    @Override
+    public synchronized void update(User user) {
+        List<User> users = db.users();
+        for (int i = 0; i < users.size(); i++) {
+            if (users.get(i).getId() == user.getId()) {
+                users.set(i, user);
+                return;
+            }
+        }
+    }
 }

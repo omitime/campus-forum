@@ -103,6 +103,29 @@ public class MemoryPostDao implements PostDao {
     }
 
     @Override
+    public List<Post> findByAuthor(long authorId) {
+        List<Post> list = new ArrayList<>();
+        for (Post post : db.posts()) {
+            if (post.getAuthorId() == authorId && !post.isDeleted()) {
+                list.add(post);
+            }
+        }
+        Collections.sort(list, TIME_ORDER);
+        return list;
+    }
+
+    @Override
+    public long countByAuthor(long authorId) {
+        long count = 0;
+        for (Post post : db.posts()) {
+            if (post.getAuthorId() == authorId && !post.isDeleted()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    @Override
     public List<Post> search(String keyword, int offset, int limit) {
         List<Post> list = filterByKeyword(keyword);
         Collections.sort(list, TIME_ORDER);

@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<fmt:setLocale value="zh_CN"/>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -9,7 +10,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><c:out value="${pageTitle}"/> · 校园论坛社区</title>
-    <link rel="stylesheet" href="${ctx}/static/css/style.css">
+    <link rel="stylesheet" href="${ctx}/static/css/style.css?v=20261221">
 </head>
 <body>
 <header class="site-header">
@@ -19,20 +20,21 @@
             <span>校园论坛社区</span>
         </div>
         <nav class="nav">
-            <a href="${ctx}/home">版块广场</a>
+            <a href="${ctx}/home">首页</a>
             <c:if test="${not empty sessionScope.loginUser}">
                 <a href="${ctx}/post/new">发帖</a>
+                <a href="${ctx}/message">消息</a>
             </c:if>
             <c:if test="${sessionScope.loginUser.admin}">
                 <a href="${ctx}/admin">管理后台</a>
             </c:if>
             <c:choose>
                 <c:when test="${not empty sessionScope.loginUser}">
-                    <span class="user-chip">
+                    <a class="user-chip" href="${ctx}/me" title="我的页面">
                         <span class="avatar-dot"><c:out value="${fn:substring(sessionScope.loginUser.nickname, 0, 1)}"/></span>
                         <c:out value="${sessionScope.loginUser.nickname}"/>
                         <c:if test="${sessionScope.loginUser.admin}"><span class="role-badge">管理员</span></c:if>
-                    </span>
+                    </a>
                     <a href="${ctx}/auth/logout">退出</a>
                 </c:when>
                 <c:otherwise>

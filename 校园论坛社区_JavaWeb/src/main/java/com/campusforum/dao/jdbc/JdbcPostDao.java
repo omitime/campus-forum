@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -31,9 +32,13 @@ public class JdbcPostDao implements PostDao {
         post.setViewCount(rs.getInt("view_count"));
         post.setDeleteReason(rs.getString("delete_reason"));
         post.setDeletedByName(rs.getString("deleted_by_name"));
-        post.setCreatedAt(rs.getTimestamp("created_at"));
-        post.setUpdatedAt(rs.getTimestamp("updated_at"));
+        post.setCreatedAt(toDate(rs.getTimestamp("created_at")));
+        post.setUpdatedAt(toDate(rs.getTimestamp("updated_at")));
         return post;
+    }
+
+    private static Date toDate(java.sql.Timestamp ts) {
+        return ts == null ? null : new Date(ts.getTime());
     }
 
     // 根据 id 查帖子（排除已删除的）
@@ -143,6 +148,47 @@ public class JdbcPostDao implements PostDao {
             e.printStackTrace();
         }
         return list;
+    }
+
+    // 查某个作者发的全部帖子（我的页面用），按发布时间倒序
+    public List<Post> findByAuthor(long authorId) {
+        List<Post> list = new ArrayList<Post>();
+        try {
+            Connection conn = DBUtil.getConnection();
+            String sql = "select * from t_post where author_id = ? and deleted = 0 order by created_at desc, id desc";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setLong(1, authorId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(rowToPost(rs));
+            }
+            rs.close();
+            ps.close();
+            conn.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // 统计某个作者的帖子数
+    public long countByAuthor(long authorId) {
+        try {
+            Connection conn = DBUtil.getConnection();
+            String sql = "select count(*) from t_post where author_id = ? and deleted = 0";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setLong(1, authorId);
+            ResultSet rs = ps.executeQuery();
+            rs.next();
+            long n = rs.getLong(1);
+            rs.close();
+            ps.close();
+            conn.close();
+            return n;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0;
+        }
     }
 
     // 按关键字搜索帖子（标题或正文）

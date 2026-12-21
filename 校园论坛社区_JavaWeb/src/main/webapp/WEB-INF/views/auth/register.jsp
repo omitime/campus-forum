@@ -3,9 +3,7 @@
 
 <div class="auth-wrap">
     <div class="auth-card">
-        <p class="auth-kicker">JOIN US</p>
         <h1>注册校园论坛账号</h1>
-        <p class="muted">注册后即为普通学生用户，可发帖、回帖。</p>
 
         <c:if test="${not empty error}">
             <div class="alert alert-error"><c:out value="${error}"/></div>

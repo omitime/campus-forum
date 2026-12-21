@@ -1,7 +1,10 @@
 package com.campusforum.dao;
 
 import com.campusforum.dao.jdbc.JdbcBoardDao;
+import com.campusforum.dao.jdbc.JdbcPostLikeDao;
 import com.campusforum.dao.jdbc.JdbcPostDao;
+import com.campusforum.dao.jdbc.JdbcPrivateMessageDao;
+import com.campusforum.dao.jdbc.JdbcPostWatchDao;
 import com.campusforum.dao.jdbc.JdbcReplyDao;
 import com.campusforum.dao.jdbc.JdbcSensitiveWordDao;
 import com.campusforum.dao.jdbc.JdbcUserDao;
@@ -17,6 +20,9 @@ public final class DaoFactory {
     private static final PostDao postDao = new JdbcPostDao();
     private static final ReplyDao replyDao = new JdbcReplyDao();
     private static final SensitiveWordDao sensitiveWordDao = new JdbcSensitiveWordDao();
+    private static final PrivateMessageDao privateMessageDao = new JdbcPrivateMessageDao();
+    private static final PostLikeDao postLikeDao = new JdbcPostLikeDao();
+    private static final PostWatchDao postWatchDao = new JdbcPostWatchDao();
 
     public static UserDao userDao() {
         return userDao;
@@ -36,5 +42,17 @@ public final class DaoFactory {
 
     public static SensitiveWordDao sensitiveWordDao() {
         return sensitiveWordDao;
+    }
+
+    public static PrivateMessageDao privateMessageDao() {
+        return privateMessageDao;
+    }
+
+    public static PostLikeDao postLikeDao() {
+        return postLikeDao;
+    }
+
+    public static PostWatchDao postWatchDao() {
+        return postWatchDao;
     }
 }

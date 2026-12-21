@@ -11,9 +11,12 @@ Servlet + JSP 原生 Web 工程：
 - 原小程序工程 `D:\desktop\校园办_参赛材料\校园办_参赛材料\校园办_小程序源码工程` 未改动；
   本工程在 `C:\Deep Seek Harness project\校园论坛社区_JavaWeb`，是它的 JavaWeb 版。
 - **已接入 MySQL 数据库**：`dao.jdbc` 下 5 个 `JdbcXxxDao` + `DBUtil`，`DaoFactory` 已切换到 JDBC 实现；
-   数据库 `campus_forum` 共 5 张表（5 用户 / 6 版块 / 30 帖 / 21 回复 / 12 敏感词）；
+   数据库 `campus_forum` 共 8 张表（5 用户 / 6 版块 / 30 帖 / 21 回复 / 12 敏感词 / 5 私信 / 10 点赞 / 7 插眼）；
    `dao.memory` 保留作为对照，改 `DaoFactory` 一个文件即可切回内存实现。
 - 已按题目三条逐个落地：① 发帖、回帖与版块浏览；② 帖子分页、置顶与加精；③ 敏感词过滤与管理员删帖。
+- 迭代新增：登录后右上角用户胶囊可点 → 我的页面 `/me`（我的发帖、别人对我的回复、修改昵称）；导航「版块广场」文案改为「首页」。
+- 迭代新增：导航「消息」→ 消息通知（`/message`）：评论通知 `/message/comments`（收到新评论）和私信分开；私信会话 `/message/chat?peerId=` 可收发私信（`t_private_message` 表）。
+- 迭代新增：帖子点赞、插眼（`t_post_like` / `t_post_watch`）；详情页按钮可切换，消息通知里有「点赞」「插眼」两个通知页（`/message/likes`、`/message/watches`）。
 
 ## 二、快速运行
 
@@ -54,11 +57,11 @@ Servlet + JSP 原生 Web 工程：
 
 | 题目 | 实现 |
 |---|---|
-| ① 发帖、回帖与版块浏览 | 版块广场 `/home` → 全部帖子 `/post/all` / 帖子列表 `/post/list?boardId=&page=` → 详情 `/post/detail?id=` → 发帖 `/post/new` → 回帖 `POST /reply/create` |
+| ① 发帖、回帖与版块浏览 | 首页 `/home` → 全部帖子 `/post/all` / 帖子列表 `/post/list?boardId=&page=` → 详情 `/post/detail?id=` → 发帖 `/post/new` → 回帖 `POST /reply/create` |
 | ② 帖子分页、置顶与加精 | `PageResult` 通用分页（每页 10 条，置顶优先 → 时间倒序）；管理员在详情页置顶/取消置顶、设精华/取消精华 |
 | ③ 敏感词过滤与管理员删帖 | 发帖标题/正文、回帖均做敏感词替换（等长 `*`）；管理员可删任意帖子，作者可删自己的帖子（软删除） |
 | 可能用到的技术：Servlet+JSP MVC | `servlet` 控制 → `service` 业务 → `dao` 数据访问；JSP 只在 `/WEB-INF/views` 展示 |
-| JDBC、MySQL | MySQL 8.4.9 + Connector/J 8.0.33；5 张表，全程 `PreparedStatement`；连接信息见 `dao/jdbc/DBUtil.java` |
+| JDBC、MySQL | MySQL 8.4.9 + Connector/J 8.0.33；8 张表，全程 `PreparedStatement`；连接信息见 `dao/jdbc/DBUtil.java` |
 | Session | `loginUser` 存 `HttpSession`，登录/退出/登录态判断都走 Session |
 | Filter | `EncodingFilter`（全站 UTF-8）→ `LoginFilter`（登录拦截 + 管理员拦截） |
 | 实现要点：分页与回复数统计 | `PageResult` + `PostService.pageByBoard`；回复写入/删除后同步 `Post.replyCount` |
@@ -120,7 +123,7 @@ Servlet + JSP 原生 Web 工程：
 
 ## 六、验证
 
-- `scripts/build.ps1`：javac 编译 41 个 Java 文件 → `BUILD OK`；`dist/campus-forum.war` 已生成。
+- `scripts/build.ps1`：javac 编译 42 个 Java 文件 → `BUILD OK`；`dist/campus-forum.war` 已生成。
 - `scripts/smoke-test.ps1` 在 JDK 8 + Tomcat 9.0.123 上实测 **34 passed, 0 failed**，覆盖：
   首页/版块、分页与超界页码、置顶排序、详情与回复、未登录拦截、登录→发帖→敏感词替换→回帖→回复数、
   学生 403、管理员置顶/加精/删帖、敏感词管理。

@@ -61,6 +61,26 @@
         <url-pattern>/post/*</url-pattern>
     </servlet-mapping>
 
+    <!-- ============ Servlet：我的页面 ============ -->
+    <servlet>
+        <servlet-name>MeServlet</servlet-name>
+        <servlet-class>com.campusforum.servlet.MeServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>MeServlet</servlet-name>
+        <url-pattern>/me/*</url-pattern>
+    </servlet-mapping>
+
+    <!-- ============ Servlet：消息通知（评论 + 私信） ============ -->
+    <servlet>
+        <servlet-name>MessageServlet</servlet-name>
+        <servlet-class>com.campusforum.servlet.MessageServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>MessageServlet</servlet-name>
+        <url-pattern>/message/*</url-pattern>
+    </servlet-mapping>
+
     <!-- ============ Servlet：回复 ============ -->
     <servlet>
         <servlet-name>ReplyServlet</servlet-name>

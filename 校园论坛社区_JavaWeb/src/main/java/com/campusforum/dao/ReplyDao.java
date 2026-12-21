@@ -20,4 +20,9 @@ public interface ReplyDao {
     long countByPostId(long postId);
 
     long countAll();
+
+    /** 某位用户收到的回复：别人在他发的帖子下的回复（排除本人回复与已删内容）。 */
+    List<Reply> findRepliesToPostAuthor(long postAuthorId);
+
+    long countRepliesToPostAuthor(long postAuthorId);
 }

@@ -3,6 +3,7 @@ package com.campusforum.service;
 import com.campusforum.dao.DaoFactory;
 import com.campusforum.dao.PostDao;
 import com.campusforum.dao.ReplyDao;
+import com.campusforum.dao.UserDao;
 import com.campusforum.entity.Post;
 import com.campusforum.entity.Reply;
 import com.campusforum.entity.User;
@@ -20,10 +21,36 @@ public class ReplyService {
 
     private final ReplyDao replyDao = DaoFactory.replyDao();
     private final PostDao postDao = DaoFactory.postDao();
+    private final UserDao userDao = DaoFactory.userDao();
     private final SensitiveWordService wordService = new SensitiveWordService();
 
     public List<Reply> listByPost(long postId) {
-        return replyDao.findByPostId(postId);
+        List<Reply> list = replyDao.findByPostId(postId);
+        decorate(list);
+        return list;
+    }
+
+    /** 别人对我的回复：我发的帖子下、别人留的回复（我的页面用）。 */
+    public List<Reply> listRepliesToMe(long userId) {
+        List<Reply> list = replyDao.findRepliesToPostAuthor(userId);
+        decorate(list);
+        for (Reply reply : list) {
+            Post post = postDao.findById(reply.getPostId());
+            if (post != null) {
+                reply.setPostTitle(post.getTitle());
+            }
+        }
+        return list;
+    }
+
+    private void decorate(List<Reply> list) {
+        for (Reply reply : list) {
+            User author = userDao.findById(reply.getAuthorId());
+            if (author != null) {
+                reply.setAuthorName(author.getNickname());
+                reply.setAuthorUsername(author.getUsername());
+            }
+        }
     }
 
     public Reply create(User user, long postId, String content) {

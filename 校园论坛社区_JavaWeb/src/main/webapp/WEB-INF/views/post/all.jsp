@@ -3,9 +3,9 @@
 
 <div class="page-head">
     <div>
-        <a class="back-link" href="${ctx}/home">← 返回版块广场</a>
+        <a class="back-link" href="${ctx}/home">返回首页</a>
         <h1>全部帖子</h1>
-        <p class="muted">全站最新帖子，共 ${pageResult.totalCount} 篇</p>
+        <p class="muted">共 ${pageResult.totalCount} 篇</p>
     </div>
 </div>
 
@@ -25,9 +25,9 @@
                     </div>
                     <p class="post-excerpt"><c:out value="${p.excerpt}"/></p>
                     <div class="post-meta">
-                        <span><c:out value="${p.authorName}"/></span>
+                        <span><c:out value="${p.authorName}"/>（@<c:out value="${p.authorUsername}"/>）</span>
                         <span><fmt:formatDate value="${p.createdAt}" pattern="yyyy-MM-dd HH:mm"/></span>
-                        <span class="meta-right">回复 ${p.replyCount} · 浏览 ${p.viewCount}</span>
+                        <span class="meta-right">回复 ${p.replyCount} · 浏览 ${p.viewCount} · 点赞 ${p.likeCount}</span>
                     </div>
                 </article>
             </c:forEach>

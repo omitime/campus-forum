@@ -23,6 +23,11 @@ public interface PostDao {
     /** 全站帖子分页（排除已删除），按发布时间倒序。 */
     List<Post> findAllPage(int offset, int limit);
 
+    /** 某位作者的全部帖子（排除已删除），按发布时间倒序（我的页面用）。 */
+    List<Post> findByAuthor(long authorId);
+
+    long countByAuthor(long authorId);
+
     List<Post> search(String keyword, int offset, int limit);
 
     long countByKeyword(String keyword);

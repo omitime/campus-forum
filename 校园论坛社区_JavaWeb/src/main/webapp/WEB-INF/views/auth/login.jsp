@@ -3,9 +3,7 @@
 
 <div class="auth-wrap">
     <div class="auth-card">
-        <p class="auth-kicker">WELCOME</p>
         <h1>登录校园论坛社区</h1>
-        <p class="muted">登录后即可发帖、回帖，参与版块讨论。</p>
 
         <c:if test="${not empty error}">
             <div class="alert alert-error"><c:out value="${error}"/></div>

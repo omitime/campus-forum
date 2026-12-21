@@ -14,10 +14,15 @@ public class Reply implements Serializable {
     private long postId;
     private long authorId;
     private String authorName;
+    private String authorUsername;
     private String content;
     private int floor;
     private boolean deleted;
     private Date createdAt;
+    /** 仅用于“我的页面”展示：回复所属帖子的标题（非数据库字段）。 */
+    private String postTitle;
+    /** 仅用于“评论”通知页展示：这条回复是否未读（非数据库字段）。 */
+    private boolean noticeUnread;
 
     public long getId() {
         return id;
@@ -51,6 +56,14 @@ public class Reply implements Serializable {
         this.authorName = authorName;
     }
 
+    public String getAuthorUsername() {
+        return authorUsername;
+    }
+
+    public void setAuthorUsername(String authorUsername) {
+        this.authorUsername = authorUsername;
+    }
+
     public String getContent() {
         return content;
     }
@@ -81,5 +94,21 @@ public class Reply implements Serializable {
 
     public void setCreatedAt(Date createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getPostTitle() {
+        return postTitle;
+    }
+
+    public void setPostTitle(String postTitle) {
+        this.postTitle = postTitle;
+    }
+
+    public boolean isNoticeUnread() {
+        return noticeUnread;
+    }
+
+    public void setNoticeUnread(boolean noticeUnread) {
+        this.noticeUnread = noticeUnread;
     }
 }

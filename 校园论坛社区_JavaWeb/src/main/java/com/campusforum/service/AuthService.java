@@ -68,4 +68,22 @@ public class AuthService {
     public long countUsers() {
         return userDao.count();
     }
+
+    /** 修改昵称（我的页面用）：校验后更新并返回最新 User。 */
+    public User updateNickname(long userId, String nickname) {
+        String n = nickname == null ? "" : nickname.trim();
+        if (n.isEmpty()) {
+            throw new IllegalArgumentException("昵称不能为空");
+        }
+        if (n.length() > 20) {
+            throw new IllegalArgumentException("昵称长度不能超过 20 个字符");
+        }
+        User user = userDao.findById(userId);
+        if (user == null) {
+            throw new IllegalArgumentException("用户不存在");
+        }
+        user.setNickname(n);
+        userDao.update(user);
+        return user;
+    }
 }

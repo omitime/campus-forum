@@ -8,12 +8,17 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
  * 敏感词表的数据访问实现（JDBC）
  */
 public class JdbcSensitiveWordDao implements SensitiveWordDao {
+
+    private static Date toDate(java.sql.Timestamp ts) {
+        return ts == null ? null : new Date(ts.getTime());
+    }
 
     // 查所有敏感词
     public List<SensitiveWord> findAll() {
@@ -27,7 +32,7 @@ public class JdbcSensitiveWordDao implements SensitiveWordDao {
                 SensitiveWord w = new SensitiveWord();
                 w.setId(rs.getLong("id"));
                 w.setWord(rs.getString("word"));
-                w.setCreatedAt(rs.getTimestamp("created_at"));
+                w.setCreatedAt(toDate(rs.getTimestamp("created_at")));
                 list.add(w);
             }
             rs.close();
@@ -52,7 +57,7 @@ public class JdbcSensitiveWordDao implements SensitiveWordDao {
                 w = new SensitiveWord();
                 w.setId(rs.getLong("id"));
                 w.setWord(rs.getString("word"));
-                w.setCreatedAt(rs.getTimestamp("created_at"));
+                w.setCreatedAt(toDate(rs.getTimestamp("created_at")));
             }
             rs.close();
             ps.close();

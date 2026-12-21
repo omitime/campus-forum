@@ -12,14 +12,13 @@
 <section class="section">
     <div class="section-head">
         <h2>浏览版块</h2>
-        <span class="muted">选择一个版块，查看帖子与回复</span>
     </div>
     <div class="board-grid">
         <c:forEach items="${boards}" var="b">
             <a class="board-card" href="${ctx}/post/list?boardId=${b.id}">
                 <h3><c:out value="${b.name}"/></h3>
                 <p><c:out value="${b.description}"/></p>
-                <span class="board-count">${b.postCount} 篇帖子 →</span>
+                <span class="board-count">${b.postCount} 篇帖子</span>
             </a>
         </c:forEach>
     </div>
@@ -39,9 +38,9 @@
                 </div>
                 <span class="muted">
                     <c:out value="${p.boardName}"/> ·
-                    <c:out value="${p.authorName}"/> ·
+                    <c:out value="${p.authorName}"/>（@<c:out value="${p.authorUsername}"/>） ·
                     <fmt:formatDate value="${p.createdAt}" pattern="MM-dd HH:mm"/> ·
-                    回复 ${p.replyCount}
+                    回复 ${p.replyCount} · 点赞 ${p.likeCount}
                 </span>
             </div>
         </c:forEach>

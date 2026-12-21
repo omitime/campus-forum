@@ -3,6 +3,7 @@ package com.campusforum.service;
 import com.campusforum.dao.BoardDao;
 import com.campusforum.dao.DaoFactory;
 import com.campusforum.dao.PostDao;
+import com.campusforum.dao.UserDao;
 import com.campusforum.entity.Board;
 import com.campusforum.entity.Post;
 import com.campusforum.entity.User;
@@ -26,6 +27,7 @@ public class PostService {
 
     private final PostDao postDao = DaoFactory.postDao();
     private final BoardDao boardDao = DaoFactory.boardDao();
+    private final UserDao userDao = DaoFactory.userDao();
     private final SensitiveWordService wordService = new SensitiveWordService();
 
     // ------------------------------------------------------------------
@@ -63,6 +65,17 @@ public class PostService {
         List<Post> list = postDao.findAllPage((page - 1) * PAGE_SIZE, PAGE_SIZE);
         decorate(list);
         return new PageResult<Post>(list, page, PAGE_SIZE, total);
+    }
+
+    /** 某位用户的发帖（我的页面用），按发布时间倒序。 */
+    public List<Post> listByAuthor(long authorId) {
+        List<Post> list = postDao.findByAuthor(authorId);
+        decorate(list);
+        return list;
+    }
+
+    public long countByAuthor(long authorId) {
+        return postDao.countByAuthor(authorId);
     }
 
     /** 详情页用：查不到或已删除返回 null；同时浏览量 +1。 */
@@ -204,6 +217,11 @@ public class PostService {
         Board board = boardDao.findById(post.getBoardId());
         if (board != null) {
             post.setBoardName(board.getName());
+        }
+        User author = userDao.findById(post.getAuthorId());
+        if (author != null) {
+            post.setAuthorName(author.getNickname());
+            post.setAuthorUsername(author.getUsername());
         }
     }
 

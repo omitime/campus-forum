@@ -5,7 +5,7 @@
     <c:when test="${not empty board}">
         <div class="page-head">
             <div>
-                <a class="back-link" href="${ctx}/home">← 返回版块广场</a>
+                <a class="back-link" href="${ctx}/home">返回首页</a>
                 <h1><c:out value="${board.name}"/></h1>
                 <p class="muted"><c:out value="${board.description}"/> · 共 ${pageResult.totalCount} 篇帖子</p>
             </div>
@@ -15,12 +15,12 @@
     <c:otherwise>
         <div class="page-head">
             <div>
-                <a class="back-link" href="${ctx}/home">← 返回版块广场</a>
+                <a class="back-link" href="${ctx}/home">返回首页</a>
                 <h1>搜索帖子</h1>
                 <p class="muted">
                     <c:choose>
                         <c:when test="${not empty searchKeyword}">关键词：<strong><c:out value="${searchKeyword}"/></strong>，共 ${pageResult.totalCount} 条结果</c:when>
-                        <c:otherwise>输入关键词，搜索帖子标题或内容</c:otherwise>
+                        <c:otherwise></c:otherwise>
                     </c:choose>
                 </p>
             </div>
@@ -53,9 +53,9 @@
                     </div>
                     <p class="post-excerpt"><c:out value="${p.excerpt}"/></p>
                     <div class="post-meta">
-                        <span><c:out value="${p.authorName}"/></span>
+                        <span><c:out value="${p.authorName}"/>（@<c:out value="${p.authorUsername}"/>）</span>
                         <span><fmt:formatDate value="${p.createdAt}" pattern="yyyy-MM-dd HH:mm"/></span>
-                        <span class="meta-right">回复 ${p.replyCount} · 浏览 ${p.viewCount}</span>
+                        <span class="meta-right">回复 ${p.replyCount} · 浏览 ${p.viewCount} · 点赞 ${p.likeCount}</span>
                     </div>
                 </article>
             </c:forEach>

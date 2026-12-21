@@ -1,6 +1,7 @@
 package com.campusforum.dao.memory;
 
 import com.campusforum.dao.ReplyDao;
+import com.campusforum.entity.Post;
 import com.campusforum.entity.Reply;
 
 import java.util.ArrayList;
@@ -86,5 +87,44 @@ public class MemoryReplyDao implements ReplyDao {
             }
         }
         return count;
+    }
+
+    @Override
+    public List<Reply> findRepliesToPostAuthor(long postAuthorId) {
+        List<Reply> list = new ArrayList<>();
+        for (Reply reply : db.replies()) {
+            if (reply.isDeleted() || reply.getAuthorId() == postAuthorId) {
+                continue;
+            }
+            Post post = findPost(reply.getPostId());
+            if (post != null && !post.isDeleted() && post.getAuthorId() == postAuthorId) {
+                list.add(reply);
+            }
+        }
+        Collections.sort(list, new Comparator<Reply>() {
+            @Override
+            public int compare(Reply a, Reply b) {
+                int c = b.getCreatedAt().compareTo(a.getCreatedAt());
+                if (c != 0) {
+                    return c;
+                }
+                return Long.compare(b.getId(), a.getId());
+            }
+        });
+        return list;
+    }
+
+    @Override
+    public long countRepliesToPostAuthor(long postAuthorId) {
+        return findRepliesToPostAuthor(postAuthorId).size();
+    }
+
+    private Post findPost(long postId) {
+        for (Post post : db.posts()) {
+            if (post.getId() == postId) {
+                return post;
+            }
+        }
+        return null;
     }
 }

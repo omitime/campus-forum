@@ -2,9 +2,8 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 
 <div class="form-card">
-    <a class="back-link" href="${ctx}/home">← 返回版块广场</a>
+    <a class="back-link" href="${ctx}/home">返回首页</a>
     <h1>发布新帖</h1>
-    <p class="muted">请选择版块并填写标题和内容。内容命中敏感词会自动替换为等长 “*”。</p>
 
     <c:if test="${not empty error}">
         <div class="alert alert-error"><c:out value="${error}"/></div>

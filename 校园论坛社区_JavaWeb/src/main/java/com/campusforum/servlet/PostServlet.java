@@ -6,6 +6,7 @@ import com.campusforum.entity.Reply;
 import com.campusforum.entity.User;
 import com.campusforum.service.AccessDeniedException;
 import com.campusforum.service.BoardService;
+import com.campusforum.service.PostInteractionService;
 import com.campusforum.service.PostService;
 import com.campusforum.service.ReplyService;
 import com.campusforum.util.PageResult;
@@ -27,6 +28,7 @@ public class PostServlet extends HttpServlet {
     private final PostService postService = new PostService();
     private final BoardService boardService = new BoardService();
     private final ReplyService replyService = new ReplyService();
+    private final PostInteractionService interactionService = new PostInteractionService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -62,6 +64,10 @@ public class PostServlet extends HttpServlet {
             handlePin(request, response);
         } else if ("/feature".equals(action)) {
             handleFeature(request, response);
+        } else if ("/like".equals(action)) {
+            handleLike(request, response);
+        } else if ("/watch".equals(action)) {
+            handleWatch(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
@@ -81,6 +87,7 @@ public class PostServlet extends HttpServlet {
         }
         int pageNo = WebUtil.intParam(request, "page", 1);
         PageResult<Post> pageResult = postService.pageByBoard(boardId, pageNo);
+        interactionService.fillStates(pageResult.getData(), viewerId(request));
 
         request.setAttribute("board", board);
         request.setAttribute("pageResult", pageResult);
@@ -97,6 +104,7 @@ public class PostServlet extends HttpServlet {
             return;
         }
         List<Reply> replies = replyService.listByPost(id);
+        interactionService.fillState(post, viewerId(request));
 
         request.setAttribute("post", post);
         request.setAttribute("board", boardService.getById(post.getBoardId()));
@@ -109,6 +117,7 @@ public class PostServlet extends HttpServlet {
             throws ServletException, IOException {
         int pageNo = WebUtil.intParam(request, "page", 1);
         PageResult<Post> pageResult = postService.all(pageNo);
+        interactionService.fillStates(pageResult.getData(), viewerId(request));
 
         request.setAttribute("pageResult", pageResult);
         request.setAttribute("pageTitle", "全部帖子");
@@ -120,6 +129,7 @@ public class PostServlet extends HttpServlet {
         String keyword = WebUtil.param(request, "keyword");
         int pageNo = WebUtil.intParam(request, "page", 1);
         PageResult<Post> pageResult = postService.search(keyword, pageNo);
+        interactionService.fillStates(pageResult.getData(), viewerId(request));
 
         request.setAttribute("searchKeyword", keyword);
         request.setAttribute("pageResult", pageResult);
@@ -219,5 +229,40 @@ public class PostServlet extends HttpServlet {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         request.setAttribute("pageTitle", "无权限");
         request.getRequestDispatcher("/WEB-INF/views/error/403.jsp").forward(request, response);
+    }
+
+    // ------------------------------------------------------------------
+    // 点赞 / 插眼
+    // ------------------------------------------------------------------
+
+    private void handleLike(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        User loginUser = (User) request.getSession().getAttribute("loginUser");
+        long id = WebUtil.longParam(request, "id", -1);
+        try {
+            boolean liked = interactionService.toggleLike(id, loginUser.getId());
+            request.getSession().setAttribute("flash", liked ? "已点赞" : "已取消点赞");
+            response.sendRedirect(request.getContextPath() + "/post/detail?id=" + id);
+        } catch (IllegalArgumentException e) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
+        }
+    }
+
+    private void handleWatch(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        User loginUser = (User) request.getSession().getAttribute("loginUser");
+        long id = WebUtil.longParam(request, "id", -1);
+        try {
+            boolean watched = interactionService.toggleWatch(id, loginUser.getId());
+            request.getSession().setAttribute("flash", watched ? "已插眼" : "已取消插眼");
+            response.sendRedirect(request.getContextPath() + "/post/detail?id=" + id);
+        } catch (IllegalArgumentException e) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
+        }
+    }
+
+    private long viewerId(HttpServletRequest request) {
+        User u = (User) request.getSession().getAttribute("loginUser");
+        return u == null ? 0 : u.getId();
     }
 }

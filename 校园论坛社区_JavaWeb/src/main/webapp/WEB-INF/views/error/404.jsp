@@ -6,7 +6,7 @@
     <div class="error-code">404</div>
     <h1>页面不存在</h1>
     <p>你访问的页面或帖子可能已被删除。</p>
-    <a class="btn btn-primary" href="${ctx}/home">返回版块广场</a>
+    <a class="btn btn-primary" href="${ctx}/home">返回首页</a>
 </div>
 
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>
