@@ -11,7 +11,7 @@ import com.campusforum.dao.jdbc.JdbcUserDao;
 
 /**
  * 数据访问工厂，统一管理各个 DAO 对象
- * 现在用 JDBC 实现，如果需要换回内存实现，把下面的 new JdbcXxxDao() 改成 new MemoryXxxDao() 即可
+ * 全部使用 JDBC 实现，SQL 只写在 dao.jdbc 包中
  */
 public final class DaoFactory {
 

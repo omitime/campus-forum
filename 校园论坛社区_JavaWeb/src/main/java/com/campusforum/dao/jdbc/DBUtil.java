@@ -12,7 +12,7 @@ public class DBUtil {
     // 数据库连接信息（改成你自己的）
     private static final String URL = "jdbc:mysql://127.0.0.1:3306/campus_forum?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai";
     private static final String USER = "root";
-    private static final String PASSWORD = "";
+    private static final String PASSWORD = "root";
 
     // 加载 MySQL 驱动（只加载一次）
     static {

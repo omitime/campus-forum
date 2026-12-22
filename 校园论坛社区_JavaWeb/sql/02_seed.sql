@@ -1,5 +1,5 @@
 -- =====================================================================
--- 校园论坛社区 · 种子数据（与 dao.memory.MemoryDatabase 完全一致）
+-- 校园论坛社区 · 种子数据
 -- 密码哈希算法：SHA-256("campus-forum:" + 明文)，小写十六进制
 --   admin123 -> cf23fc7ba8c3296a9e0830fca5744559f9de0dda389f3600e43c1777a5143462
 --   123456   -> 3a66263e3aec99a5b946abaabb78a6a69213f982d46b4898df1d15b70d41e13c
@@ -15,7 +15,6 @@ TRUNCATE TABLE t_post_watch;
 TRUNCATE TABLE t_post_like;
 TRUNCATE TABLE t_reply;
 TRUNCATE TABLE t_post;
-TRUNCATE TABLE t_sensitive_word;
 TRUNCATE TABLE t_board;
 TRUNCATE TABLE t_user;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -105,23 +104,6 @@ INSERT INTO t_reply (id, post_id, author_id, content, floor, created_at) VALUES
   (21, 29, 2, '支持，自习室插座确实不够。', 1, DATE_SUB(NOW(), INTERVAL 10 HOUR));
 
 -- ---------------------------------------------------------------------
--- 敏感词（12 个，与内存种子一致）
--- ---------------------------------------------------------------------
-INSERT INTO t_sensitive_word (id, word) VALUES
-  (1,  '代考'),
-  (2,  '替考'),
-  (3,  '代写论文'),
-  (4,  '刷单'),
-  (5,  '博彩'),
-  (6,  '赌博'),
-  (7,  '网贷'),
-  (8,  '套现'),
-  (9,  '传销'),
-  (10, '办证'),
-  (11, '售卖答案'),
-  (12, '枪支');
-
--- ---------------------------------------------------------------------
 -- 私信（演示数据：三个同学和李同学的私聊，共 3 条未读）
 -- ---------------------------------------------------------------------
 INSERT INTO t_private_message (id, from_user_id, to_user_id, content, is_read, created_at) VALUES
@@ -181,7 +163,9 @@ ALTER TABLE t_user           AUTO_INCREMENT = 100;
 ALTER TABLE t_board          AUTO_INCREMENT = 100;
 ALTER TABLE t_post           AUTO_INCREMENT = 100;
 ALTER TABLE t_reply          AUTO_INCREMENT = 100;
-ALTER TABLE t_sensitive_word AUTO_INCREMENT = 100;
 ALTER TABLE t_private_message AUTO_INCREMENT = 100;
 ALTER TABLE t_post_like AUTO_INCREMENT = 100;
 ALTER TABLE t_post_watch AUTO_INCREMENT = 100;
+
+-- 敏感词不在本文件里：词表由 sql/03_sensitive_words.sql 单独导入，
+-- 生成脚本见 scripts/build-sensitive-words.ps1。
