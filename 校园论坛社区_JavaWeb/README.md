@@ -135,9 +135,12 @@ Servlet + JSP 原生 Web 工程：
 本机 MySQL 8.4.9 装在 `C:\MySQL\`（root 空密码，`127.0.0.1:3306`）。建库导数据：
 
 ```cmd
-mysql -u root < D:\desktop\database\database\sql\01_schema.sql
-mysql -u root < D:\desktop\database\database\sql\02_seed.sql
+cd 校园论坛社区_JavaWeb
+mysql -u root < sql\01_schema.sql
+mysql -u root < sql\02_seed.sql
 ```
+
+也可以直接导入 `sql\campus_forum.sql`（当前数据库的完整导出，建表 + 数据一次导入）。
 
 连接参数在 `src/main/java/com/campusforum/dao/jdbc/DBUtil.java`；驱动 jar 已放进
 `src/main/webapp/WEB-INF/lib/mysql-connector-j-8.0.33.jar`，`pom.xml` 也加了对应依赖。
