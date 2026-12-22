@@ -10,9 +10,8 @@ Servlet + JSP 原生 Web 工程：
 
 - 原小程序工程 `D:\desktop\校园办_参赛材料\校园办_参赛材料\校园办_小程序源码工程` 未改动；
   本工程在 `C:\Deep Seek Harness project\校园论坛社区_JavaWeb`，是它的 JavaWeb 版。
-- **已接入 MySQL 数据库**：`dao.jdbc` 下 5 个 `JdbcXxxDao` + `DBUtil`，`DaoFactory` 已切换到 JDBC 实现；
-   数据库 `campus_forum` 共 8 张表（5 用户 / 6 版块 / 30 帖 / 21 回复 / 12 敏感词 / 5 私信 / 10 点赞 / 7 插眼）；
-   `dao.memory` 保留作为对照，改 `DaoFactory` 一个文件即可切回内存实现。
+- **已接入 MySQL 数据库**：`dao.jdbc` 下 8 个 `JdbcXxxDao` + `DBUtil`，`DaoFactory` 统一使用 JDBC 实现；
+   数据库 `campus_forum` 共 8 张表（5 用户 / 6 版块 / 30 帖 / 21 回复 / 1091 敏感词 / 5 私信 / 10 点赞 / 7 插眼）。
 - 已按题目三条逐个落地：① 发帖、回帖与版块浏览；② 帖子分页、置顶与加精；③ 敏感词过滤与管理员删帖。
 - 迭代新增：登录后右上角用户胶囊可点 → 我的页面 `/me`（我的发帖、别人对我的回复、修改昵称）；导航「版块广场」文案改为「首页」。
 - 迭代新增：导航「消息」→ 消息通知（`/message`）：评论通知 `/message/comments`（收到新评论）和私信分开；私信会话 `/message/chat?peerId=` 可收发私信（`t_private_message` 表）。
@@ -79,9 +78,8 @@ Servlet + JSP 原生 Web 工程：
 │  └─ smoke-test.ps1               ← 34 项端到端冒烟（实测 34/34 通过）
 ├─ src/main/java/com/campusforum/
 │  ├─ entity/      User Board Post Reply SensitiveWord
-│  ├─ dao/         5 个 DAO 接口 + DaoFactory（唯一切换点）
-│  │  └─ memory/   MemoryDatabase（种子数据）+ 5 个内存 DAO 实现
-│  │  └─ jdbc/      DBUtil + 5 个 JdbcXxxDao（当前启用，PreparedStatement）
+│  ├─ dao/         8 个 DAO 接口 + DaoFactory
+│  │  └─ jdbc/     DBUtil + 8 个 JdbcXxxDao（PreparedStatement）
 │  ├─ service/     AuthService BoardService PostService ReplyService SensitiveWordService
 │  ├─ servlet/     HomeServlet AuthServlet PostServlet ReplyServlet AdminServlet WordServlet
 │  ├─ filter/      EncodingFilter LoginFilter
@@ -103,7 +101,7 @@ Servlet + JSP 原生 Web 工程：
 | 展示 | `src/main/webapp/WEB-INF/views/**/*.jsp` | 用 EL + JSTL 渲染；不写 SQL；页面放在 WEB-INF 下不能直接访问 |
 | 控制 | `com.campusforum.servlet.*` | 取参数 → 调 Service → 设 request 属性 → forward/redirect |
 | 业务 | `com.campusforum.service.*` | 校验、分页、敏感词替换、权限校验、回复数统计 |
-| 数据 | `com.campusforum.dao.*` | 接口；本期 `dao.memory` 实现；下一阶段 `dao.jdbc` 只在这个包写 SQL |
+| 数据 | `com.campusforum.dao.*` | 接口；`dao.jdbc` 实现，SQL 只写在这个包里 |
 
 关键点：
 
@@ -138,10 +136,22 @@ Servlet + JSP 原生 Web 工程：
 cd 校园论坛社区_JavaWeb
 mysql -u root < sql\01_schema.sql
 mysql -u root < sql\02_seed.sql
+mysql -u root < sql\03_sensitive_words.sql
 ```
 
 也可以直接导入 `sql\campus_forum.sql`（当前数据库的完整导出，建表 + 数据一次导入）。
 
+`03_sensitive_words.sql` 是敏感词库（1091 条），由 `scripts/build-sensitive-words.ps1`
+从 [konsheng/Sensitive-lexicon](https://github.com/konsheng/Sensitive-lexicon)（MIT）生成：
+取广告、色情、暴恐、涉枪涉爆四类，合并原有 12 个校园场景词，过滤通用词、单字词、超长词和
+3 个字母以内的纯英文词（避免 `sm` 命中 `small` 这类误伤）。需要换词库或调整过滤规则时改脚本后重跑：
+
+```powershell
+git clone --depth 1 https://github.com/konsheng/Sensitive-lexicon.git $env:TEMP\Sensitive-lexicon
+pwsh -NoProfile -File scripts\build-sensitive-words.ps1
+```
+
+脚本只生成 `sql/03_sensitive_words.sql`，词表只保留这一份数据源。
+
 连接参数在 `src/main/java/com/campusforum/dao/jdbc/DBUtil.java`；驱动 jar 已放进
 `src/main/webapp/WEB-INF/lib/mysql-connector-j-8.0.33.jar`，`pom.xml` 也加了对应依赖。
-需要切回内存实现时，把 `DaoFactory` 里的 `new JdbcXxxDao()` 改回 `new MemoryXxxDao()` 即可。

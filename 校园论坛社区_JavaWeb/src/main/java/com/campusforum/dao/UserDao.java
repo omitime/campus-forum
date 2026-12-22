@@ -7,8 +7,7 @@ import java.util.List;
 /**
  * 用户数据访问接口。
  *
- * 本期只有内存实现（dao.memory）。下一阶段接 JDBC 时，
- * 新增 JdbcUserDao，SQL 只写在这个包里的实现类中。
+ * 实现见 dao.jdbc.JdbcUserDao，SQL 只写在 jdbc 包中。
  */
 public interface UserDao {
 
