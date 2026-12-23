@@ -6,6 +6,7 @@ import com.campusforum.entity.Conversation;
 import com.campusforum.entity.InteractionNotice;
 import com.campusforum.entity.PrivateMessage;
 import com.campusforum.entity.Reply;
+import com.campusforum.entity.SystemNotice;
 import com.campusforum.entity.User;
 import com.campusforum.service.MessageService;
 import com.campusforum.service.PostInteractionService;
@@ -22,16 +23,18 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 消息通知：评论通知 + 点赞 + 插眼 + 私信。
+ * 消息通知：评论通知 + 点赞 + 插眼 + 系统通知 + 私信。
  *
  *   GET  /message                   消息通知主页（各分类入口 + 私信会话列表）
  *   GET  /message/comments          评论页（收到新评论列表）
  *   GET  /message/likes             点赞通知页
  *   GET  /message/watches           插眼通知页
+ *   GET  /message/system            系统通知页（帖子被置顶 / 加精 / 删除）
  *   GET  /message/chat?peerId=      和某个同学的私信对话
  *   GET  /message/readAllComments   评论全部已读
  *   GET  /message/readAllLikes      点赞全部已读
  *   GET  /message/readAllWatches    插眼全部已读
+ *   GET  /message/readAllSystem     系统通知全部已读
  *   GET  /message/readAllPrivate    私信全部已读
  *   POST /message/send              发私信
  *
@@ -63,6 +66,8 @@ public class MessageServlet extends HttpServlet {
             showInteractions(request, response, true);
         } else if ("/watches".equals(action)) {
             showInteractions(request, response, false);
+        } else if ("/system".equals(action)) {
+            showSystemNotices(request, response);
         } else if ("/chat".equals(action)) {
             showChat(request, response);
         } else if ("/readAllComments".equals(action)) {
@@ -78,6 +83,10 @@ public class MessageServlet extends HttpServlet {
         } else if ("/readAllWatches".equals(action)) {
             markAllInteractionsRead(request, false);
             response.sendRedirect(request.getContextPath() + "/message/watches");
+        } else if ("/readAllSystem".equals(action)) {
+            User me = (User) request.getSession().getAttribute("loginUser");
+            messageService.markAllSystemRead(me.getId());
+            response.sendRedirect(request.getContextPath() + "/message/system");
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
@@ -105,8 +114,21 @@ public class MessageServlet extends HttpServlet {
         request.setAttribute("commentUnread", messageService.countUnreadComments(me.getId(), commentRead));
         request.setAttribute("likeUnread", countUnread(interactionService.listLikeNotices(me.getId()), noticeReadDao.findReadIds(me.getId(), TYPE_LIKE)));
         request.setAttribute("watchUnread", countUnread(interactionService.listWatchNotices(me.getId()), noticeReadDao.findReadIds(me.getId(), TYPE_WATCH)));
+        request.setAttribute("systemUnread", messageService.countUnreadSystem(me.getId()));
         request.setAttribute("pageTitle", "消息通知");
         request.getRequestDispatcher("/WEB-INF/views/message/index.jsp").forward(request, response);
+    }
+
+    /** 系统通知页：管理员置顶 / 加精 / 删除我的帖子；打开即全部已读。 */
+    private void showSystemNotices(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        User me = (User) request.getSession().getAttribute("loginUser");
+        List<SystemNotice> notices = messageService.listSystemNotices(me.getId());
+        messageService.markAllSystemRead(me.getId());
+        request.setAttribute("notices", notices);
+        request.setAttribute("systemUnread", 0);
+        request.setAttribute("pageTitle", "系统通知");
+        request.getRequestDispatcher("/WEB-INF/views/message/system.jsp").forward(request, response);
     }
 
     /** 评论页：别人对我的帖子的每条回复，都是一条“收到新评论”；打开即全部已读。 */

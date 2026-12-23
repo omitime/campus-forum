@@ -1,6 +1,7 @@
 package com.campusforum.dao;
 
 import com.campusforum.entity.Post;
+import com.campusforum.entity.SystemNotice;
 
 import java.util.List;
 
@@ -34,7 +35,14 @@ public interface PostDao {
 
     Post insert(Post post);
 
-    void update(Post post);
+    /** 更新置顶状态；notice 不为 null 时在同一事务里写入系统通知。 */
+    boolean updatePinned(long postId, boolean pinned, SystemNotice notice);
+
+    /** 更新加精状态；notice 不为 null 时在同一事务里写入系统通知。 */
+    boolean updateFeatured(long postId, boolean featured, SystemNotice notice);
+
+    /** 软删除帖子；notice 不为 null 时在同一事务里写入系统通知。 */
+    boolean softDelete(long postId, String reason, String deletedByName, SystemNotice notice);
 
     void incrementViewCount(long id);
 

@@ -158,3 +158,23 @@ CREATE TABLE t_notice_read (
   read_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '已读时间',
   PRIMARY KEY (user_id, notice_type, notice_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='通知已读记录表';
+
+-- ---------------------------------------------------------------------
+-- 系统通知表：管理员对帖子置顶 / 加精 / 删除后写给作者
+-- notice_type 取值：pin / feature / delete
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS t_system_notice;
+CREATE TABLE t_system_notice (
+  id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  user_id     BIGINT       NOT NULL COMMENT '接收人（帖子作者）',
+  actor_id    BIGINT       NOT NULL COMMENT '操作人（管理员）',
+  actor_name  VARCHAR(50)  NOT NULL COMMENT '操作人昵称快照',
+  post_id     BIGINT       NOT NULL COMMENT '相关帖子 id',
+  post_title  VARCHAR(200) NOT NULL COMMENT '帖子标题快照',
+  notice_type VARCHAR(20)  NOT NULL COMMENT '类型 pin/feature/delete',
+  content     VARCHAR(300) NOT NULL COMMENT '通知正文',
+  is_read     TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '接收人是否已读',
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '产生时间',
+  PRIMARY KEY (id),
+  KEY idx_system_user (user_id, is_read, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统通知表';

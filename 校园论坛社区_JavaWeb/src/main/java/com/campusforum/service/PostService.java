@@ -5,6 +5,7 @@ import com.campusforum.dao.DaoFactory;
 import com.campusforum.dao.PostDao;
 import com.campusforum.entity.Board;
 import com.campusforum.entity.Post;
+import com.campusforum.entity.SystemNotice;
 import com.campusforum.entity.User;
 import com.campusforum.util.PageResult;
 import com.campusforum.util.SensitiveWordFilter;
@@ -147,17 +148,27 @@ public class PostService {
     public void setPinned(long postId, boolean pinned, User operator) {
         requireAdmin(operator);
         Post post = requirePost(postId);
-        post.setPinned(pinned);
-        post.setUpdatedAt(new Date());
-        postDao.update(post);
+        if (post.isPinned() == pinned) {
+            return;
+        }
+        SystemNotice notice = pinned ? buildNotice(post, operator, SystemNotice.TYPE_PIN,
+                operator.getNickname() + " 将你的帖子设为置顶") : null;
+        if (!postDao.updatePinned(postId, pinned, notice)) {
+            throw new IllegalArgumentException("帖子不存在或已删除");
+        }
     }
 
     public void setFeatured(long postId, boolean featured, User operator) {
         requireAdmin(operator);
         Post post = requirePost(postId);
-        post.setFeatured(featured);
-        post.setUpdatedAt(new Date());
-        postDao.update(post);
+        if (post.isFeatured() == featured) {
+            return;
+        }
+        SystemNotice notice = featured ? buildNotice(post, operator, SystemNotice.TYPE_FEATURE,
+                operator.getNickname() + " 将你的帖子设为精华") : null;
+        if (!postDao.updateFeatured(postId, featured, notice)) {
+            throw new IllegalArgumentException("帖子不存在或已删除");
+        }
     }
 
     /**
@@ -169,11 +180,32 @@ public class PostService {
         if (!canDelete(post, operator)) {
             throw new AccessDeniedException("只有作者本人或管理员可以删除该帖子");
         }
-        post.setDeleted(true);
-        post.setDeleteReason(reason == null ? "" : reason.trim());
-        post.setDeletedByName(operator.getNickname());
-        post.setUpdatedAt(new Date());
-        postDao.update(post);
+        String deleteReason = reason == null ? "" : reason.trim();
+        SystemNotice notice = null;
+        if (operator.isAdmin() && operator.getId() != post.getAuthorId()) {
+            String content = operator.getNickname() + " 删除了你的帖子";
+            if (!deleteReason.isEmpty()) {
+                content += "，原因：" + deleteReason;
+            }
+            notice = buildNotice(post, operator, SystemNotice.TYPE_DELETE, content);
+        }
+        if (!postDao.softDelete(postId, deleteReason, operator.getNickname(), notice)) {
+            throw new IllegalArgumentException("帖子不存在或已删除");
+        }
+    }
+
+    private SystemNotice buildNotice(Post post, User operator, String type, String content) {
+        SystemNotice notice = new SystemNotice();
+        notice.setUserId(post.getAuthorId());
+        notice.setActorId(operator.getId());
+        notice.setActorName(operator.getNickname());
+        notice.setPostId(post.getId());
+        notice.setPostTitle(post.getTitle());
+        notice.setNoticeType(type);
+        notice.setContent(content);
+        notice.setRead(false);
+        notice.setCreatedAt(new Date());
+        return notice;
     }
 
     public boolean canDelete(Post post, User user) {

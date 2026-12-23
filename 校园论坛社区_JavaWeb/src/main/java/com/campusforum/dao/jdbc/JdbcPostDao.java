@@ -3,6 +3,7 @@ package com.campusforum.dao.jdbc;
 import com.campusforum.dao.DataAccessException;
 import com.campusforum.dao.PostDao;
 import com.campusforum.entity.Post;
+import com.campusforum.entity.SystemNotice;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -245,25 +246,77 @@ public class JdbcPostDao implements PostDao {
         }
     }
 
-    // 更新帖子
-    public void update(Post post) {
-        String sql = "update t_post set title = ?, content = ?, pinned = ?, featured = ?, deleted = ?, " +
-                     "reply_count = ?, view_count = ?, delete_reason = ?, deleted_by_name = ? where id = ?";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, post.getTitle());
-            ps.setString(2, post.getContent());
-            ps.setBoolean(3, post.isPinned());
-            ps.setBoolean(4, post.isFeatured());
-            ps.setBoolean(5, post.isDeleted());
-            ps.setInt(6, post.getReplyCount());
-            ps.setInt(7, post.getViewCount());
-            ps.setString(8, post.getDeleteReason());
-            ps.setString(9, post.getDeletedByName());
-            ps.setLong(10, post.getId());
+    // 更新置顶状态；需要通知作者时，状态更新和通知写入在同一事务
+    public boolean updatePinned(final long postId, final boolean pinned, final SystemNotice notice) {
+        return DBUtil.inTransaction(conn -> {
+            String sql = "update t_post set pinned = ?, updated_at = now() where id = ? and deleted = 0";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setBoolean(1, pinned);
+                ps.setLong(2, postId);
+                if (ps.executeUpdate() == 0) {
+                    return Boolean.FALSE;
+                }
+            }
+            insertNotice(conn, notice);
+            return Boolean.TRUE;
+        });
+    }
+
+    // 更新加精状态；需要通知作者时，状态更新和通知写入在同一事务
+    public boolean updateFeatured(final long postId, final boolean featured, final SystemNotice notice) {
+        return DBUtil.inTransaction(conn -> {
+            String sql = "update t_post set featured = ?, updated_at = now() where id = ? and deleted = 0";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setBoolean(1, featured);
+                ps.setLong(2, postId);
+                if (ps.executeUpdate() == 0) {
+                    return Boolean.FALSE;
+                }
+            }
+            insertNotice(conn, notice);
+            return Boolean.TRUE;
+        });
+    }
+
+    // 软删除帖子；需要通知作者时，删除和通知写入在同一事务
+    public boolean softDelete(final long postId, final String reason,
+                              final String deletedByName, final SystemNotice notice) {
+        return DBUtil.inTransaction(conn -> {
+            String sql = "update t_post set deleted = 1, delete_reason = ?, deleted_by_name = ?, " +
+                         "updated_at = now() where id = ? and deleted = 0";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, reason);
+                ps.setString(2, deletedByName);
+                ps.setLong(3, postId);
+                if (ps.executeUpdate() == 0) {
+                    return Boolean.FALSE;
+                }
+            }
+            insertNotice(conn, notice);
+            return Boolean.TRUE;
+        });
+    }
+
+    private void insertNotice(Connection conn, SystemNotice notice) throws SQLException {
+        if (notice == null) {
+            return;
+        }
+        String sql = "insert into t_system_notice(user_id, actor_id, actor_name, post_id, post_title, " +
+                     "notice_type, content, is_read) values(?, ?, ?, ?, ?, ?, ?, 0)";
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setLong(1, notice.getUserId());
+            ps.setLong(2, notice.getActorId());
+            ps.setString(3, notice.getActorName());
+            ps.setLong(4, notice.getPostId());
+            ps.setString(5, notice.getPostTitle());
+            ps.setString(6, notice.getNoticeType());
+            ps.setString(7, notice.getContent());
             ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new DataAccessException("更新帖子失败", e);
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    notice.setId(keys.getLong(1));
+                }
+            }
         }
     }
 

@@ -10,12 +10,13 @@ Servlet + JSP 原生 Web 工程：
 
 - 原小程序工程 `D:\desktop\校园办_参赛材料\校园办_参赛材料\校园办_小程序源码工程` 未改动；
   本工程在 `C:\Deep Seek Harness project\校园论坛社区_JavaWeb`，是它的 JavaWeb 版。
-- **已接入 MySQL 数据库**：`dao.jdbc` 下 9 个 `JdbcXxxDao` + `DBUtil`，`DaoFactory` 统一使用 JDBC 实现；
-   数据库 `campus_forum` 共 9 张表（种子数据：5 用户 / 6 版块 / 30 帖 / 21 回复 / 1091 敏感词 / 5 私信 / 10 点赞 / 7 插眼 / 通知已读）。
+- **已接入 MySQL 数据库**：`dao.jdbc` 下 10 个 `JdbcXxxDao` + `DBUtil`，`DaoFactory` 统一使用 JDBC 实现；
+   数据库 `campus_forum` 共 10 张表（种子数据：5 用户 / 6 版块 / 30 帖 / 21 回复 / 1091 敏感词 / 5 私信 / 10 点赞 / 7 插眼 / 通知已读 / 系统通知）。
 - 已按题目三条逐个落地：① 发帖、回帖与版块浏览；② 帖子分页、置顶与加精；③ 敏感词过滤与管理员删帖。
 - 迭代新增：登录后右上角用户胶囊可点 → 我的页面 `/me`（我的发帖、别人对我的回复、修改昵称）；导航「版块广场」文案改为「首页」。
 - 迭代新增：导航「消息」→ 消息通知（`/message`）：评论通知 `/message/comments`（收到新评论）和私信分开；私信会话 `/message/chat?peerId=` 可收发私信（`t_private_message` 表）。
 - 迭代新增：帖子点赞、插眼（`t_post_like` / `t_post_watch`）；详情页按钮可切换，消息通知里有「点赞」「插眼」两个通知页（`/message/likes`、`/message/watches`）。
+- 迭代新增：系统通知（`t_system_notice`）。管理员置顶、加精、删除用户帖子时，在帖子状态变更的同一事务内给作者写一条通知；消息中心 `/message/system` 可查看并标为已读。
 
 ## 二、快速运行
 
@@ -60,7 +61,7 @@ Servlet + JSP 原生 Web 工程：
 | ② 帖子分页、置顶与加精 | `PageResult` 通用分页（每页 10 条，置顶优先 → 时间倒序）；管理员在详情页置顶/取消置顶、设精华/取消精华 |
 | ③ 敏感词过滤与管理员删帖 | 发帖标题/正文、回帖均做敏感词替换（等长 `*`）；管理员可删任意帖子，作者可删自己的帖子（软删除） |
 | 可能用到的技术：Servlet+JSP MVC | `servlet` 控制 → `service` 业务 → `dao` 数据访问；JSP 只在 `/WEB-INF/views` 展示 |
-| JDBC、MySQL | MySQL 8.0 + Connector/J 8.0.33；9 张表，全程 `PreparedStatement`；连接信息见 `dao/jdbc/DBUtil.java` |
+| JDBC、MySQL | MySQL 8.0 + Connector/J 8.0.33；10 张表，全程 `PreparedStatement`；连接信息见 `dao/jdbc/DBUtil.java` |
 | Session | `loginUser` 存 `HttpSession`，登录/退出/登录态判断都走 Session |
 | Filter | `EncodingFilter`（全站 UTF-8）→ `LoginFilter`（登录拦截 + 管理员拦截） |
 | 实现要点：分页与回复数统计 | `PageResult` + `PostService.pageByBoard`；回复写入/删除与刷新 `t_post.reply_count` 在同一个 JDBC 事务内完成，楼层在事务内加锁取号 |
@@ -79,8 +80,8 @@ Servlet + JSP 原生 Web 工程：
 │  └─ smoke-test.ps1               ← 34 项端到端冒烟（实测 34/34 通过）
 ├─ src/main/java/com/campusforum/
 │  ├─ entity/      User Board Post Reply SensitiveWord
-│  ├─ dao/         9 个 DAO 接口 + DaoFactory + DataAccessException
-│  │  └─ jdbc/     DBUtil + 9 个 JdbcXxxDao（PreparedStatement + try-with-resources）
+│  ├─ dao/         10 个 DAO 接口 + DaoFactory + DataAccessException
+│  │  └─ jdbc/     DBUtil + 10 个 JdbcXxxDao（PreparedStatement + try-with-resources）
 │  ├─ service/     AuthService BoardService PostService ReplyService MessageService PostInteractionService SensitiveWordService
 │  ├─ servlet/     HomeServlet AuthServlet PostServlet ReplyServlet MessageServlet MeServlet AdminServlet WordServlet
 │  ├─ filter/      EncodingFilter LoginFilter
@@ -123,6 +124,9 @@ Servlet + JSP 原生 Web 工程：
    由容器 500 错误页显示，不再把“数据库连不上”伪装成“没有数据”。
 9. **避免 N+1**：帖子查询 join 版块/用户；回复查询 join 用户和帖子；版块帖子数一次聚合；
    点赞/插眼用 `IN (...)` 批量统计数量和当前用户状态；私信会话批量查对方用户。
+10. **系统通知**：`PostService.setPinned/setFeatured/delete` 生成 `SystemNotice`，
+    由 `JdbcPostDao.updatePinned/updateFeatured/softDelete` 在同一个事务里更新帖子并写入 `t_system_notice`；
+    只有“置顶 / 加精 / 删除”这三个正向操作通知作者，取消置顶/加精不通知，重复操作也不会重复写通知。
 
 ## 六、验证
 

@@ -8,6 +8,7 @@ import com.campusforum.dao.jdbc.JdbcPrivateMessageDao;
 import com.campusforum.dao.jdbc.JdbcPostWatchDao;
 import com.campusforum.dao.jdbc.JdbcReplyDao;
 import com.campusforum.dao.jdbc.JdbcSensitiveWordDao;
+import com.campusforum.dao.jdbc.JdbcSystemNoticeDao;
 import com.campusforum.dao.jdbc.JdbcUserDao;
 
 /**
@@ -25,6 +26,7 @@ public final class DaoFactory {
     private static final PostLikeDao postLikeDao = new JdbcPostLikeDao();
     private static final PostWatchDao postWatchDao = new JdbcPostWatchDao();
     private static final NoticeReadDao noticeReadDao = new JdbcNoticeReadDao();
+    private static final SystemNoticeDao systemNoticeDao = new JdbcSystemNoticeDao();
 
     public static UserDao userDao() {
         return userDao;
@@ -60,5 +62,9 @@ public final class DaoFactory {
 
     public static NoticeReadDao noticeReadDao() {
         return noticeReadDao;
+    }
+
+    public static SystemNoticeDao systemNoticeDao() {
+        return systemNoticeDao;
     }
 }

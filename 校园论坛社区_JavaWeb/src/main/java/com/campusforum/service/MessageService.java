@@ -2,10 +2,12 @@ package com.campusforum.service;
 
 import com.campusforum.dao.DaoFactory;
 import com.campusforum.dao.PrivateMessageDao;
+import com.campusforum.dao.SystemNoticeDao;
 import com.campusforum.dao.UserDao;
 import com.campusforum.entity.Conversation;
 import com.campusforum.entity.PrivateMessage;
 import com.campusforum.entity.Reply;
+import com.campusforum.entity.SystemNotice;
 import com.campusforum.entity.User;
 
 import java.text.SimpleDateFormat;
@@ -25,6 +27,7 @@ import java.util.Set;
 public class MessageService {
 
     private final PrivateMessageDao privateMessageDao = DaoFactory.privateMessageDao();
+    private final SystemNoticeDao systemNoticeDao = DaoFactory.systemNoticeDao();
     private final UserDao userDao = DaoFactory.userDao();
     private final ReplyService replyService = new ReplyService();
     private final SensitiveWordService wordService = new SensitiveWordService();
@@ -105,6 +108,22 @@ public class MessageService {
 
     public void markAllRead(long meId) {
         privateMessageDao.markAllRead(meId);
+    }
+
+    // ------------------------------------------------------------------
+    // 系统通知：管理员对帖子置顶 / 加精 / 删除后写给作者
+    // ------------------------------------------------------------------
+
+    public List<SystemNotice> listSystemNotices(long meId) {
+        return systemNoticeDao.findByUser(meId);
+    }
+
+    public int countUnreadSystem(long meId) {
+        return (int) systemNoticeDao.countUnread(meId);
+    }
+
+    public void markAllSystemRead(long meId) {
+        systemNoticeDao.markAllRead(meId);
     }
 
     /** 发私信：敏感词替换后落库。 */

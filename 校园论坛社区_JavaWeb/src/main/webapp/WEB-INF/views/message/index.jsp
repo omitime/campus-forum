@@ -21,11 +21,11 @@
         <span class="msg-cat-name">插眼</span>
         <c:if test="${watchUnread > 0}"><span class="msg-cat-badge">${watchUnread}</span></c:if>
     </a>
-    <div class="msg-cat is-empty">
+    <a class="msg-cat" href="${ctx}/message/system">
         <span class="msg-cat-icon msg-cat-sys">通</span>
         <span class="msg-cat-name">系统通知</span>
-        <span class="msg-cat-count muted">0</span>
-    </div>
+        <c:if test="${systemUnread > 0}"><span class="msg-cat-badge">${systemUnread}</span></c:if>
+    </a>
 </div>
 
 <div class="section-head msg-section-head">

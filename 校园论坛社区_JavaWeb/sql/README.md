@@ -2,7 +2,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `01_schema.sql` | 建库 + 9 张表的建表语句（含通知已读表 `t_notice_read`） |
+| `01_schema.sql` | 建库 + 10 张表的建表语句（含 `t_notice_read` 通知已读、`t_system_notice` 系统通知） |
 | `02_seed.sql` | 初始化种子数据（用户、版块、帖子、回复、私信、点赞、插眼），会清空后重建这些表的数据 |
 | `03_sensitive_words.sql` | 1091 条敏感词（由 `scripts/build-sensitive-words.ps1` 生成） |
 | `campus_forum.sql` | 当前数据库 `campus_forum` 的完整导出（建表 + 数据，`mysqldump` 生成） |
