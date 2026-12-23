@@ -152,12 +152,6 @@ UPDATE t_post p
   SET p.reply_count = (SELECT COUNT(*) FROM t_reply r WHERE r.post_id = p.id AND r.deleted = 0);
 
 -- ---------------------------------------------------------------------
--- 同步版块帖子数冗余字段（post_count）
--- ---------------------------------------------------------------------
-UPDATE t_board b
-  SET b.post_count = (SELECT COUNT(*) FROM t_post p WHERE p.board_id = b.id AND p.deleted = 0);
-
--- ---------------------------------------------------------------------
 -- 重置自增（让下次插入从最大值+1 开始，避免与种子 id 冲突）
 -- ---------------------------------------------------------------------
 ALTER TABLE t_user           AUTO_INCREMENT = 100;

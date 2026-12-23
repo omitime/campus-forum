@@ -1,10 +1,12 @@
 package com.campusforum.dao.jdbc;
 
+import com.campusforum.dao.DataAccessException;
 import com.campusforum.dao.NoticeReadDao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -17,38 +19,32 @@ public class JdbcNoticeReadDao implements NoticeReadDao {
 
     public Set<Long> findReadIds(long userId, String noticeType) {
         Set<Long> set = new HashSet<Long>();
-        try {
-            Connection conn = DBUtil.getConnection();
-            String sql = "select notice_id from t_notice_read where user_id = ? and notice_type = ?";
-            PreparedStatement ps = conn.prepareStatement(sql);
+        String sql = "select notice_id from t_notice_read where user_id = ? and notice_type = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, userId);
             ps.setString(2, noticeType);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                set.add(rs.getLong(1));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    set.add(rs.getLong(1));
+                }
             }
-            rs.close();
-            ps.close();
-            conn.close();
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (SQLException e) {
+            throw new DataAccessException("查询通知已读状态失败", e);
         }
         return set;
     }
 
     public void markRead(long userId, String noticeType, long noticeId) {
-        try {
-            Connection conn = DBUtil.getConnection();
-            String sql = "insert ignore into t_notice_read(user_id, notice_type, notice_id) values(?, ?, ?)";
-            PreparedStatement ps = conn.prepareStatement(sql);
+        String sql = "insert ignore into t_notice_read(user_id, notice_type, notice_id) values(?, ?, ?)";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, userId);
             ps.setString(2, noticeType);
             ps.setLong(3, noticeId);
             ps.executeUpdate();
-            ps.close();
-            conn.close();
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (SQLException e) {
+            throw new DataAccessException("标记通知已读失败", e);
         }
     }
 
@@ -56,10 +52,9 @@ public class JdbcNoticeReadDao implements NoticeReadDao {
         if (noticeIds == null || noticeIds.isEmpty()) {
             return;
         }
-        try {
-            Connection conn = DBUtil.getConnection();
-            String sql = "insert ignore into t_notice_read(user_id, notice_type, notice_id) values(?, ?, ?)";
-            PreparedStatement ps = conn.prepareStatement(sql);
+        String sql = "insert ignore into t_notice_read(user_id, notice_type, notice_id) values(?, ?, ?)";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             for (Long id : noticeIds) {
                 ps.setLong(1, userId);
                 ps.setString(2, noticeType);
@@ -67,10 +62,8 @@ public class JdbcNoticeReadDao implements NoticeReadDao {
                 ps.addBatch();
             }
             ps.executeBatch();
-            ps.close();
-            conn.close();
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (SQLException e) {
+            throw new DataAccessException("批量标记通知已读失败", e);
         }
     }
 }

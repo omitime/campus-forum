@@ -37,7 +37,6 @@ CREATE TABLE t_board (
   name        VARCHAR(50)  NOT NULL COMMENT '版块名',
   description VARCHAR(200) NOT NULL DEFAULT '' COMMENT '版块描述',
   sort_order  INT          NOT NULL DEFAULT 0 COMMENT '排序（越小越靠前）',
-  post_count  INT          NOT NULL DEFAULT 0 COMMENT '帖子数（冗余统计）',
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='版块表';
 

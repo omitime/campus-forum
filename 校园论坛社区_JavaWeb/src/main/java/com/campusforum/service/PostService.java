@@ -3,7 +3,6 @@ package com.campusforum.service;
 import com.campusforum.dao.BoardDao;
 import com.campusforum.dao.DaoFactory;
 import com.campusforum.dao.PostDao;
-import com.campusforum.dao.UserDao;
 import com.campusforum.entity.Board;
 import com.campusforum.entity.Post;
 import com.campusforum.entity.User;
@@ -27,7 +26,6 @@ public class PostService {
 
     private final PostDao postDao = DaoFactory.postDao();
     private final BoardDao boardDao = DaoFactory.boardDao();
-    private final UserDao userDao = DaoFactory.userDao();
     private final SensitiveWordService wordService = new SensitiveWordService();
 
     // ------------------------------------------------------------------
@@ -38,7 +36,6 @@ public class PostService {
         long total = postDao.countByBoard(boardId);
         int page = PageResult.normalizePageNo(pageNo, total, PAGE_SIZE);
         List<Post> list = postDao.findPageByBoard(boardId, (page - 1) * PAGE_SIZE, PAGE_SIZE);
-        decorate(list);
         return new PageResult<Post>(list, page, PAGE_SIZE, total);
     }
 
@@ -48,14 +45,11 @@ public class PostService {
         int page = PageResult.normalizePageNo(pageNo, total, PAGE_SIZE);
         List<Post> list = total == 0 ? new ArrayList<Post>()
                 : postDao.search(k, (page - 1) * PAGE_SIZE, PAGE_SIZE);
-        decorate(list);
         return new PageResult<Post>(list, page, PAGE_SIZE, total);
     }
 
     public List<Post> latest(int limit) {
-        List<Post> list = postDao.findLatest(limit);
-        decorate(list);
-        return list;
+        return postDao.findLatest(limit);
     }
 
     /** 全部帖子分页：按发布时间倒序，供首页“查看全部”使用。 */
@@ -63,15 +57,12 @@ public class PostService {
         long total = postDao.countAll();
         int page = PageResult.normalizePageNo(pageNo, total, PAGE_SIZE);
         List<Post> list = postDao.findAllPage((page - 1) * PAGE_SIZE, PAGE_SIZE);
-        decorate(list);
         return new PageResult<Post>(list, page, PAGE_SIZE, total);
     }
 
     /** 某位用户的发帖（我的页面用），按发布时间倒序。 */
     public List<Post> listByAuthor(long authorId) {
-        List<Post> list = postDao.findByAuthor(authorId);
-        decorate(list);
-        return list;
+        return postDao.findByAuthor(authorId);
     }
 
     public long countByAuthor(long authorId) {
@@ -84,7 +75,6 @@ public class PostService {
         if (post == null || post.isDeleted()) {
             return null;
         }
-        decorate(post);
         postDao.incrementViewCount(id);
         return post;
     }
@@ -204,24 +194,6 @@ public class PostService {
     private void requireAdmin(User operator) {
         if (operator == null || !operator.isAdmin()) {
             throw new AccessDeniedException("该操作仅限管理员");
-        }
-    }
-
-    private void decorate(List<Post> list) {
-        for (Post post : list) {
-            decorate(post);
-        }
-    }
-
-    private void decorate(Post post) {
-        Board board = boardDao.findById(post.getBoardId());
-        if (board != null) {
-            post.setBoardName(board.getName());
-        }
-        User author = userDao.findById(post.getAuthorId());
-        if (author != null) {
-            post.setAuthorName(author.getNickname());
-            post.setAuthorUsername(author.getUsername());
         }
     }
 

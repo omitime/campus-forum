@@ -13,7 +13,7 @@ public class Board implements Serializable {
     private String name;
     private String description;
     private int sortOrder;
-    /** 版块内未删除的帖子数，查询时由 Service 填充，不落库。 */
+    /** 版块内未删除的帖子数，查询时由 SQL 聚合计算，不落库。 */
     private int postCount;
 
     public long getId() {

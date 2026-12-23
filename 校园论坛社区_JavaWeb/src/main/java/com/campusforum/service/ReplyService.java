@@ -3,7 +3,6 @@ package com.campusforum.service;
 import com.campusforum.dao.DaoFactory;
 import com.campusforum.dao.PostDao;
 import com.campusforum.dao.ReplyDao;
-import com.campusforum.dao.UserDao;
 import com.campusforum.entity.Post;
 import com.campusforum.entity.Reply;
 import com.campusforum.entity.User;
@@ -14,6 +13,7 @@ import java.util.List;
 
 /**
  * 回复业务：回帖（敏感词替换 + 回复数统计）、删回复（作者 / 管理员权限校验）。
+ * 回复记录与 t_post.reply_count 的同步由 DAO 在同一个事务里完成。
  */
 public class ReplyService {
 
@@ -21,36 +21,15 @@ public class ReplyService {
 
     private final ReplyDao replyDao = DaoFactory.replyDao();
     private final PostDao postDao = DaoFactory.postDao();
-    private final UserDao userDao = DaoFactory.userDao();
     private final SensitiveWordService wordService = new SensitiveWordService();
 
     public List<Reply> listByPost(long postId) {
-        List<Reply> list = replyDao.findByPostId(postId);
-        decorate(list);
-        return list;
+        return replyDao.findByPostId(postId);
     }
 
     /** 别人对我的回复：我发的帖子下、别人留的回复（我的页面用）。 */
     public List<Reply> listRepliesToMe(long userId) {
-        List<Reply> list = replyDao.findRepliesToPostAuthor(userId);
-        decorate(list);
-        for (Reply reply : list) {
-            Post post = postDao.findById(reply.getPostId());
-            if (post != null) {
-                reply.setPostTitle(post.getTitle());
-            }
-        }
-        return list;
-    }
-
-    private void decorate(List<Reply> list) {
-        for (Reply reply : list) {
-            User author = userDao.findById(reply.getAuthorId());
-            if (author != null) {
-                reply.setAuthorName(author.getNickname());
-                reply.setAuthorUsername(author.getUsername());
-            }
-        }
+        return replyDao.findRepliesToPostAuthor(userId);
     }
 
     public Reply create(User user, long postId, String content) {
@@ -75,18 +54,13 @@ public class ReplyService {
         reply.setPostId(postId);
         reply.setAuthorId(user.getId());
         reply.setAuthorName(user.getNickname());
+        reply.setAuthorUsername(user.getUsername());
         reply.setContent(result.getText());
-        reply.setFloor((int) replyDao.countByPostId(postId) + 1);
         reply.setDeleted(false);
         reply.setCreatedAt(new Date());
-        replyDao.insert(reply);
 
-        // 回复数统计：写回复后同步帖子的 replyCount
-        post.setReplyCount((int) replyDao.countByPostId(postId));
-        post.setUpdatedAt(new Date());
-        postDao.update(post);
-
-        return reply;
+        // DAO 在事务内：锁帖子、取下一楼层、插回复、刷新 reply_count
+        return replyDao.insertAndRefreshPostCount(reply);
     }
 
     public void delete(long replyId, User operator) {
@@ -97,13 +71,9 @@ public class ReplyService {
         if (operator == null || (!operator.isAdmin() && operator.getId() != reply.getAuthorId())) {
             throw new AccessDeniedException("只有作者本人或管理员可以删除该回复");
         }
-        reply.setDeleted(true);
-        replyDao.update(reply);
-
-        Post post = postDao.findById(reply.getPostId());
-        if (post != null) {
-            post.setReplyCount((int) replyDao.countByPostId(reply.getPostId()));
-            postDao.update(post);
+        boolean deleted = replyDao.softDeleteAndRefreshPostCount(replyId, reply.getPostId());
+        if (!deleted) {
+            throw new IllegalArgumentException("回复不存在或已删除");
         }
     }
 

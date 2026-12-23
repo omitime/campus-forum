@@ -17,6 +17,9 @@ public class SensitiveWordService {
 
     public static final int WORD_MAX_LENGTH = 20;
 
+    // 词表预编译后缓存在内存；管理员增删时失效，直接改数据库后需重启或触发一次增删
+    private static volatile SensitiveWordFilter.Prepared cachedWords;
+
     private final SensitiveWordDao wordDao = DaoFactory.sensitiveWordDao();
 
     public List<SensitiveWord> listAll() {
@@ -25,11 +28,26 @@ public class SensitiveWordService {
 
     /** 对文本做敏感词替换，返回替换后的文本和命中的词。 */
     public SensitiveWordFilter.Result filter(String text) {
-        List<String> words = new ArrayList<>();
-        for (SensitiveWord w : wordDao.findAll()) {
-            words.add(w.getWord());
+        return SensitiveWordFilter.filter(text, preparedWords());
+    }
+
+    private SensitiveWordFilter.Prepared preparedWords() {
+        SensitiveWordFilter.Prepared prepared = cachedWords;
+        if (prepared != null) {
+            return prepared;
         }
-        return SensitiveWordFilter.filter(text, words);
+        synchronized (SensitiveWordService.class) {
+            prepared = cachedWords;
+            if (prepared == null) {
+                List<String> words = new ArrayList<>();
+                for (SensitiveWord w : wordDao.findAll()) {
+                    words.add(w.getWord());
+                }
+                prepared = SensitiveWordFilter.prepare(words);
+                cachedWords = prepared;
+            }
+        }
+        return prepared;
     }
 
     public void add(String word, User operator) {
@@ -51,6 +69,7 @@ public class SensitiveWordService {
         entity.setWord(w);
         entity.setCreatedAt(new Date());
         wordDao.insert(entity);
+        invalidateCache();
     }
 
     public void delete(long id, User operator) {
@@ -59,7 +78,16 @@ public class SensitiveWordService {
         if (word == null) {
             throw new IllegalArgumentException("该敏感词不存在");
         }
-        wordDao.deleteById(id);
+        if (!wordDao.deleteById(id)) {
+            throw new IllegalArgumentException("该敏感词不存在");
+        }
+        invalidateCache();
+    }
+
+    private static void invalidateCache() {
+        synchronized (SensitiveWordService.class) {
+            cachedWords = null;
+        }
     }
 
     public long count() {

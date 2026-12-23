@@ -13,9 +13,11 @@ public interface ReplyDao {
 
     Reply findById(long id);
 
-    Reply insert(Reply reply);
+    /** 新增回复并把帖子 reply_count 刷新为最新值（同一事务）。 */
+    Reply insertAndRefreshPostCount(Reply reply);
 
-    void update(Reply reply);
+    /** 软删除回复并刷新帖子 reply_count（同一事务）；回复已被删时返回 false。 */
+    boolean softDeleteAndRefreshPostCount(long replyId, long postId);
 
     long countByPostId(long postId);
 

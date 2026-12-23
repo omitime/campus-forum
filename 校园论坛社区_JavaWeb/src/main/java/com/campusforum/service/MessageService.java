@@ -63,10 +63,11 @@ public class MessageService {
             list.add(m);
         }
         List<Conversation> result = new ArrayList<Conversation>();
+        Map<Long, User> peers = userDao.findByIds(grouped.keySet());
         for (Map.Entry<Long, List<PrivateMessage>> entry : grouped.entrySet()) {
             List<PrivateMessage> list = entry.getValue();
             PrivateMessage last = list.get(0);
-            User peer = userDao.findById(entry.getKey());
+            User peer = peers.get(entry.getKey());
             Conversation c = new Conversation();
             c.setPeerId(entry.getKey());
             c.setPeerName(peer == null ? "同学" : peer.getNickname());

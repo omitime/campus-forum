@@ -7,7 +7,11 @@ import com.campusforum.dao.PostWatchDao;
 import com.campusforum.entity.InteractionNotice;
 import com.campusforum.entity.Post;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 帖子互动业务：点赞（toggle）和插眼（关注帖子，toggle）。
@@ -42,8 +46,28 @@ public class PostInteractionService {
 
     /** 给一批帖子填上点赞数 / 插眼数，以及当前用户是否点过 / 插过。 */
     public void fillStates(List<Post> posts, long viewerId) {
+        if (posts == null || posts.isEmpty()) {
+            return;
+        }
+        List<Long> postIds = new ArrayList<Long>(posts.size());
         for (Post post : posts) {
-            fillState(post, viewerId);
+            postIds.add(post.getId());
+        }
+        Map<Long, Long> likeCounts = postLikeDao.countByPosts(postIds);
+        Map<Long, Long> watchCounts = postWatchDao.countByPosts(postIds);
+        Set<Long> likedIds = viewerId > 0
+                ? postLikeDao.findLikedPostIds(postIds, viewerId)
+                : Collections.<Long>emptySet();
+        Set<Long> watchedIds = viewerId > 0
+                ? postWatchDao.findWatchedPostIds(postIds, viewerId)
+                : Collections.<Long>emptySet();
+        for (Post post : posts) {
+            Long likes = likeCounts.get(post.getId());
+            Long watches = watchCounts.get(post.getId());
+            post.setLikeCount(likes == null ? 0 : likes.intValue());
+            post.setWatchCount(watches == null ? 0 : watches.intValue());
+            post.setLiked(likedIds.contains(post.getId()));
+            post.setWatched(watchedIds.contains(post.getId()));
         }
     }
 
@@ -51,12 +75,7 @@ public class PostInteractionService {
         if (post == null) {
             return;
         }
-        post.setLikeCount((int) postLikeDao.countByPost(post.getId()));
-        post.setWatchCount((int) postWatchDao.countByPost(post.getId()));
-        if (viewerId > 0) {
-            post.setLiked(postLikeDao.exists(post.getId(), viewerId));
-            post.setWatched(postWatchDao.exists(post.getId(), viewerId));
-        }
+        fillStates(Collections.singletonList(post), viewerId);
     }
 
     public List<InteractionNotice> listLikeNotices(long authorId) {
