@@ -10,6 +10,7 @@ USE campus_forum;
 
 -- 清空（保证可重复执行）
 SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE t_notice_read;
 TRUNCATE TABLE t_private_message;
 TRUNCATE TABLE t_post_watch;
 TRUNCATE TABLE t_post_like;

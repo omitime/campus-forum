@@ -1,6 +1,7 @@
 package com.campusforum.dao;
 
 import com.campusforum.dao.jdbc.JdbcBoardDao;
+import com.campusforum.dao.jdbc.JdbcNoticeReadDao;
 import com.campusforum.dao.jdbc.JdbcPostLikeDao;
 import com.campusforum.dao.jdbc.JdbcPostDao;
 import com.campusforum.dao.jdbc.JdbcPrivateMessageDao;
@@ -23,6 +24,7 @@ public final class DaoFactory {
     private static final PrivateMessageDao privateMessageDao = new JdbcPrivateMessageDao();
     private static final PostLikeDao postLikeDao = new JdbcPostLikeDao();
     private static final PostWatchDao postWatchDao = new JdbcPostWatchDao();
+    private static final NoticeReadDao noticeReadDao = new JdbcNoticeReadDao();
 
     public static UserDao userDao() {
         return userDao;
@@ -54,5 +56,9 @@ public final class DaoFactory {
 
     public static PostWatchDao postWatchDao() {
         return postWatchDao;
+    }
+
+    public static NoticeReadDao noticeReadDao() {
+        return noticeReadDao;
     }
 }

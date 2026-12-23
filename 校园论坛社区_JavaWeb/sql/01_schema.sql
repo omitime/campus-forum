@@ -145,3 +145,17 @@ CREATE TABLE t_post_watch (
   KEY idx_watch_user (user_id),
   KEY idx_watch_time (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='帖子插眼表';
+
+-- ---------------------------------------------------------------------
+-- 通知已读记录表：记录某用户读过哪条通知（评论 / 点赞 / 插眼）
+-- notice_type 取值：comment / like / watch
+-- notice_id 对应 t_reply.id / t_post_like.id / t_post_watch.id
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS t_notice_read;
+CREATE TABLE t_notice_read (
+  user_id     BIGINT      NOT NULL COMMENT '用户 id',
+  notice_type VARCHAR(20) NOT NULL COMMENT '通知类型 comment/like/watch',
+  notice_id   BIGINT      NOT NULL COMMENT '通知对应记录 id',
+  read_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '已读时间',
+  PRIMARY KEY (user_id, notice_type, notice_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='通知已读记录表';

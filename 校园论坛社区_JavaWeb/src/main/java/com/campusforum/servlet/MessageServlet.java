@@ -1,5 +1,7 @@
 package com.campusforum.servlet;
 
+import com.campusforum.dao.DaoFactory;
+import com.campusforum.dao.NoticeReadDao;
 import com.campusforum.entity.Conversation;
 import com.campusforum.entity.InteractionNotice;
 import com.campusforum.entity.PrivateMessage;
@@ -14,27 +16,37 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import java.io.IOException;
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 /**
- * 消息通知：评论通知 + 私信（两者分开）。
+ * 消息通知：评论通知 + 点赞 + 插眼 + 私信。
  *
- *   GET  /message                   消息通知主页（评论入口 + 私信会话列表）
+ *   GET  /message                   消息通知主页（各分类入口 + 私信会话列表）
  *   GET  /message/comments          评论页（收到新评论列表）
+ *   GET  /message/likes             点赞通知页
+ *   GET  /message/watches           插眼通知页
  *   GET  /message/chat?peerId=      和某个同学的私信对话
  *   GET  /message/readAllComments   评论全部已读
+ *   GET  /message/readAllLikes      点赞全部已读
+ *   GET  /message/readAllWatches    插眼全部已读
  *   GET  /message/readAllPrivate    私信全部已读
  *   POST /message/send              发私信
+ *
+ * 评论 / 点赞 / 插眼的已读状态存在数据库 t_notice_read 表里（按用户），跨登录有效。
  */
 public class MessageServlet extends HttpServlet {
+
+    private static final String TYPE_COMMENT = "comment";
+    private static final String TYPE_LIKE = "like";
+    private static final String TYPE_WATCH = "watch";
 
     private final MessageService messageService = new MessageService();
     private final ReplyService replyService = new ReplyService();
     private final PostInteractionService interactionService = new PostInteractionService();
+    private final NoticeReadDao noticeReadDao = DaoFactory.noticeReadDao();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -82,35 +94,34 @@ public class MessageServlet extends HttpServlet {
         }
     }
 
-    /** 消息通知主页：评论入口（带未读）+ 私信会话列表。 */
+    /** 消息通知主页：各分类未读 + 私信会话列表。 */
     private void showCenter(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         User me = (User) request.getSession().getAttribute("loginUser");
         List<Conversation> conversations = messageService.listConversations(me.getId());
         request.setAttribute("conversations", conversations);
         request.setAttribute("unreadPrivate", messageService.countUnreadPrivate(me.getId()));
-        request.setAttribute("commentUnread", messageService.countUnreadComments(me.getId(), commentReadIds(request)));
-        request.setAttribute("likeUnread", countUnread(interactionService.listLikeNotices(me.getId()), likeReadIds(request)));
-        request.setAttribute("watchUnread", countUnread(interactionService.listWatchNotices(me.getId()), watchReadIds(request)));
+        Set<Long> commentRead = noticeReadDao.findReadIds(me.getId(), TYPE_COMMENT);
+        request.setAttribute("commentUnread", messageService.countUnreadComments(me.getId(), commentRead));
+        request.setAttribute("likeUnread", countUnread(interactionService.listLikeNotices(me.getId()), noticeReadDao.findReadIds(me.getId(), TYPE_LIKE)));
+        request.setAttribute("watchUnread", countUnread(interactionService.listWatchNotices(me.getId()), noticeReadDao.findReadIds(me.getId(), TYPE_WATCH)));
         request.setAttribute("pageTitle", "消息通知");
         request.getRequestDispatcher("/WEB-INF/views/message/index.jsp").forward(request, response);
     }
 
-    /** 评论页：别人对我的帖子的每条回复，都是一条“收到新评论”。 */
+    /** 评论页：别人对我的帖子的每条回复，都是一条“收到新评论”；打开即全部已读。 */
     private void showComments(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         User me = (User) request.getSession().getAttribute("loginUser");
         List<Reply> comments = replyService.listRepliesToMe(me.getId());
-        Set<Long> read = commentReadIds(request);
-        // 打开评论页即视为已读：先记入已读集合，再渲染（当前页红点立即消失）
+        List<Long> ids = new ArrayList<Long>();
         for (Reply r : comments) {
-            read.add(r.getId());
+            r.setNoticeUnread(false);
+            ids.add(r.getId());
         }
-        for (Reply r : comments) {
-            r.setNoticeUnread(!read.contains(r.getId()));
-        }
+        noticeReadDao.markAllRead(me.getId(), TYPE_COMMENT, ids);
         request.setAttribute("comments", comments);
-        request.setAttribute("commentUnread", messageService.countUnreadComments(me.getId(), read));
+        request.setAttribute("commentUnread", 0);
         request.setAttribute("pageTitle", "评论");
         request.getRequestDispatcher("/WEB-INF/views/message/comments.jsp").forward(request, response);
     }
@@ -155,29 +166,29 @@ public class MessageServlet extends HttpServlet {
 
     private void markAllCommentsRead(HttpServletRequest request) {
         User me = (User) request.getSession().getAttribute("loginUser");
-        Set<Long> read = commentReadIds(request);
-        for (Reply r : replyService.listRepliesToMe(me.getId())) {
-            read.add(r.getId());
+        List<Reply> comments = replyService.listRepliesToMe(me.getId());
+        List<Long> ids = new ArrayList<Long>();
+        for (Reply r : comments) {
+            ids.add(r.getId());
         }
+        noticeReadDao.markAllRead(me.getId(), TYPE_COMMENT, ids);
     }
 
-    /** 点赞 / 插眼 通知页。 */
+    /** 点赞 / 插眼 通知页；打开即全部已读。 */
     private void showInteractions(HttpServletRequest request, HttpServletResponse response, boolean like)
             throws ServletException, IOException {
         User me = (User) request.getSession().getAttribute("loginUser");
         List<InteractionNotice> notices = like
                 ? interactionService.listLikeNotices(me.getId())
                 : interactionService.listWatchNotices(me.getId());
-        Set<Long> read = like ? likeReadIds(request) : watchReadIds(request);
-        // 打开点赞/插眼通知页即视为已读：先记入已读集合，再渲染
+        List<Long> ids = new ArrayList<Long>();
         for (InteractionNotice n : notices) {
-            read.add(n.getId());
+            n.setNoticeUnread(false);
+            ids.add(n.getId());
         }
-        for (InteractionNotice n : notices) {
-            n.setNoticeUnread(!read.contains(n.getId()));
-        }
+        noticeReadDao.markAllRead(me.getId(), like ? TYPE_LIKE : TYPE_WATCH, ids);
         request.setAttribute("notices", notices);
-        request.setAttribute("noticeUnread", countUnread(notices, read));
+        request.setAttribute("noticeUnread", 0);
         request.setAttribute("noticeName", like ? "点赞" : "插眼");
         request.setAttribute("noticeTitle", like ? "收到新点赞" : "收到新插眼");
         request.setAttribute("noticeVerb", like ? "赞了你的帖子" : "插眼了你的帖子");
@@ -188,13 +199,14 @@ public class MessageServlet extends HttpServlet {
 
     private void markAllInteractionsRead(HttpServletRequest request, boolean like) {
         User me = (User) request.getSession().getAttribute("loginUser");
-        Set<Long> read = like ? likeReadIds(request) : watchReadIds(request);
         List<InteractionNotice> notices = like
                 ? interactionService.listLikeNotices(me.getId())
                 : interactionService.listWatchNotices(me.getId());
+        List<Long> ids = new ArrayList<Long>();
         for (InteractionNotice n : notices) {
-            read.add(n.getId());
+            ids.add(n.getId());
         }
+        noticeReadDao.markAllRead(me.getId(), like ? TYPE_LIKE : TYPE_WATCH, ids);
     }
 
     private int countUnread(List<InteractionNotice> notices, Set<Long> read) {
@@ -205,37 +217,5 @@ public class MessageServlet extends HttpServlet {
             }
         }
         return n;
-    }
-
-    private Set<Long> likeReadIds(HttpServletRequest request) {
-        return readSet(request, "likeReadIds");
-    }
-
-    private Set<Long> watchReadIds(HttpServletRequest request) {
-        return readSet(request, "watchReadIds");
-    }
-
-    @SuppressWarnings("unchecked")
-    private Set<Long> readSet(HttpServletRequest request, String name) {
-        HttpSession session = request.getSession();
-        Object o = session.getAttribute(name);
-        if (o == null) {
-            Set<Long> set = new HashSet<Long>();
-            session.setAttribute(name, set);
-            return set;
-        }
-        return (Set<Long>) o;
-    }
-
-    @SuppressWarnings("unchecked")
-    private Set<Long> commentReadIds(HttpServletRequest request) {
-        HttpSession session = request.getSession();
-        Object o = session.getAttribute("commentReadIds");
-        if (o == null) {
-            Set<Long> set = new HashSet<Long>();
-            session.setAttribute("commentReadIds", set);
-            return set;
-        }
-        return (Set<Long>) o;
     }
 }
