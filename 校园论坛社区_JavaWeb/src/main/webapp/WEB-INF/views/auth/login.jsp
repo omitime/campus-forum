@@ -26,12 +26,6 @@
         </form>
 
         <p class="auth-foot">还没有账号？ <a href="${ctx}/auth/register">立即注册</a></p>
-
-        <div class="demo-box">
-            <strong>演示账号</strong><br>
-            学生：<code>xiaoli</code> / <code>123456</code><br>
-            管理员：<code>admin</code> / <code>admin123</code>
-        </div>
     </div>
 </div>
 
