@@ -19,7 +19,7 @@ public class DBUtil {
             "jdbc:mysql://127.0.0.1:3306/campus_forum?useUnicode=true&characterEncoding=utf8"
                     + "&useSSL=false&serverTimezone=Asia/Shanghai&useConfigs=maxPerformance";
     private static final String DEFAULT_USER = "root";
-    private static final String DEFAULT_PASSWORD = "root";
+    private static final String DEFAULT_PASSWORD = "";
 
     private static final String URL =
             config("campusforum.db.url", "CAMPUS_FORUM_DB_URL", DEFAULT_URL);
