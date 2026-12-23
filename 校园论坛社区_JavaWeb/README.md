@@ -43,7 +43,7 @@ Servlet + JSP 原生 Web 工程：
 `mvn clean package` 得到 `target/campus-forum.war`，放到 Tomcat 9 的 `webapps/` 即可。
 （本机没有装 Maven，pom.xml 已给出，未实跑。）
 
-### 演示账号（内存种子数据）
+### 演示账号（种子数据）
 
 | 角色 | 用户名 | 密码 | 昵称 |
 |---|---|---|---|

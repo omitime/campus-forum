@@ -1,14 +1,5 @@
--- =====================================================================
--- 校园论坛社区 · 种子数据
--- 密码哈希算法：SHA-256("campus-forum:" + 明文)，小写十六进制
---   admin123 -> cf23fc7ba8c3296a9e0830fca5744559f9de0dda389f3600e43c1777a5143462
---   123456   -> 3a66263e3aec99a5b946abaabb78a6a69213f982d46b4898df1d15b70d41e13c
--- 用法：mysql -u root -p campus_forum < 02_seed.sql
--- =====================================================================
-
 USE campus_forum;
 
--- 清空（保证可重复执行）
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE t_system_notice;
 TRUNCATE TABLE t_notice_read;
@@ -21,9 +12,6 @@ TRUNCATE TABLE t_board;
 TRUNCATE TABLE t_user;
 SET FOREIGN_KEY_CHECKS = 1;
 
--- ---------------------------------------------------------------------
--- 用户（5 个：1 管理员 + 4 学生）
--- ---------------------------------------------------------------------
 INSERT INTO t_user (id, username, password_hash, nickname, role) VALUES
   (1, 'admin',     'cf23fc7ba8c3296a9e0830fca5744559f9de0dda389f3600e43c1777a5143462', '论坛管家', 'ADMIN'),
   (2, 'xiaoli',    '3a66263e3aec99a5b946abaabb78a6a69213f982d46b4898df1d15b70d41e13c', '李同学',   'USER'),
@@ -31,9 +19,6 @@ INSERT INTO t_user (id, username, password_hash, nickname, role) VALUES
   (4, 'xiaozhang', '3a66263e3aec99a5b946abaabb78a6a69213f982d46b4898df1d15b70d41e13c', '张同学',   'USER'),
   (5, 'chenchen',  '3a66263e3aec99a5b946abaabb78a6a69213f982d46b4898df1d15b70d41e13c', '陈同学',   'USER');
 
--- ---------------------------------------------------------------------
--- 版块（6 个）
--- ---------------------------------------------------------------------
 INSERT INTO t_board (id, name, description, sort_order) VALUES
   (1, '学习交流', '课程讨论、复习资料、考试经验分享', 1),
   (2, '二手闲置', '教材、数码和生活用品的转让与求购', 2),
@@ -42,11 +27,6 @@ INSERT INTO t_board (id, name, description, sort_order) VALUES
   (5, '社团活动', '社团招新、活动预告与回顾', 5),
   (6, '意见建议', '对校园服务与论坛建设的建议', 6);
 
--- ---------------------------------------------------------------------
--- 帖子（30 个，与内存种子一致）
--- 注：board_id / author_id / pinned / featured 均按内存实现还原；
---     created_at 按内存种子的 hoursAgo 偏移还原：DATE_SUB(NOW(), INTERVAL x HOUR)。
--- ---------------------------------------------------------------------
 INSERT INTO t_post (id, board_id, title, content, author_id, pinned, featured, created_at) VALUES
   (1, 1, '校园论坛社区发帖规范（必读）', '欢迎来到校园论坛社区！\n\n为维护良好的讨论氛围，请遵守以下约定：\n1. 按版块发帖，标题写清主题；\n2. 不发布广告、代写代考等违规信息；\n3. 尊重他人，理性讨论，不人身攻击；\n4. 优质帖子会被置顶或加精，违规帖子管理员有权删除。', 1, 1, 1, DATE_SUB(NOW(), INTERVAL 720 HOUR)),
   (2, 1, '高等数学（上）期末复习提纲整理（2026 秋）', '整理了一份高数期末复习提纲，按章节梳理重点公式和常见题型：\n第一章 函数与极限：两个重要极限、等价无穷小；\n第二章 导数与微分：复合函数求导、隐函数求导；\n第三章 中值定理与导数应用：拉格朗日中值定理、洛必达法则；\n第四章 不定积分：换元积分法、分部积分法。\n希望对大家有帮助，祝期末顺利！', 2, 0, 1, DATE_SUB(NOW(), INTERVAL 120 HOUR)),
@@ -79,9 +59,6 @@ INSERT INTO t_post (id, board_id, title, content, author_id, pinned, featured, c
   (29, 6, '建议增加自习室插座', '图书馆自习室的座位很多没有插座，电脑和手机不方便充电，建议学校在自习室增加一些插座。', 4, 0, 0, DATE_SUB(NOW(), INTERVAL 12 HOUR)),
   (30, 6, '关于食堂排队问题的一点建议', '午饭高峰期二食堂排队太久，建议增加窗口或者错峰供应，希望学校考虑一下。', 5, 0, 0, DATE_SUB(NOW(), INTERVAL 8 HOUR));
 
--- ---------------------------------------------------------------------
--- 回复（21 条，与内存种子一致）
--- ---------------------------------------------------------------------
 INSERT INTO t_reply (id, post_id, author_id, content, floor, created_at) VALUES
   (1, 1, 2, '已认真阅读，一定遵守论坛规范。', 1, DATE_SUB(NOW(), INTERVAL 700 HOUR)),
   (2, 1, 3, '支持！希望论坛越办越好。', 2, DATE_SUB(NOW(), INTERVAL 690 HOUR)),
@@ -105,9 +82,6 @@ INSERT INTO t_reply (id, post_id, author_id, content, floor, created_at) VALUES
   (20, 26, 2, '计算机协会的活动不错，去年参加过。', 1, DATE_SUB(NOW(), INTERVAL 25 HOUR)),
   (21, 29, 2, '支持，自习室插座确实不够。', 1, DATE_SUB(NOW(), INTERVAL 10 HOUR));
 
--- ---------------------------------------------------------------------
--- 私信（演示数据：三个同学和李同学的私聊，共 3 条未读）
--- ---------------------------------------------------------------------
 INSERT INTO t_private_message (id, from_user_id, to_user_id, content, is_read, created_at) VALUES
   (1, 2, 3, '高数复习提纲能发我一份吗？', 1, DATE_SUB(NOW(), INTERVAL 3 HOUR)),
   (2, 3, 2, '同学，你的高数复习提纲还有吗？', 0, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
@@ -115,9 +89,6 @@ INSERT INTO t_private_message (id, from_user_id, to_user_id, content, is_read, c
   (4, 5, 2, '我加一下你微信，发个定位', 0, DATE_SUB(NOW(), INTERVAL 19 HOUR)),
   (5, 2, 5, '好的，没问题', 1, DATE_SUB(NOW(), INTERVAL 20 HOUR));
 
--- ---------------------------------------------------------------------
--- 帖子点赞（演示数据）：xiaoli 的帖子被点赞 6 次
--- ---------------------------------------------------------------------
 INSERT INTO t_post_like (id, post_id, user_id, created_at) VALUES
   (1, 2, 3, DATE_SUB(NOW(), INTERVAL 100 HOUR)),
   (2, 2, 4, DATE_SUB(NOW(), INTERVAL 99 HOUR)),
@@ -130,9 +101,6 @@ INSERT INTO t_post_like (id, post_id, user_id, created_at) VALUES
   (9, 3, 2, DATE_SUB(NOW(), INTERVAL 30 HOUR)),
   (10, 4, 2, DATE_SUB(NOW(), INTERVAL 20 HOUR));
 
--- ---------------------------------------------------------------------
--- 帖子插眼（演示数据）：xiaoli 的帖子被插眼 5 次
--- ---------------------------------------------------------------------
 INSERT INTO t_post_watch (id, post_id, user_id, created_at) VALUES
   (1, 2, 3, DATE_SUB(NOW(), INTERVAL 95 HOUR)),
   (2, 2, 5, DATE_SUB(NOW(), INTERVAL 94 HOUR)),
@@ -142,19 +110,11 @@ INSERT INTO t_post_watch (id, post_id, user_id, created_at) VALUES
   (6, 1, 2, DATE_SUB(NOW(), INTERVAL 700 HOUR)),
   (7, 3, 4, DATE_SUB(NOW(), INTERVAL 29 HOUR));
 
--- ---------------------------------------------------------------------
--- 同步帖子回复数冗余字段（reply_count）
--- ---------------------------------------------------------------------
-
--- 浏览量按内存种子的公式还原：5 + id * 7 % 60
 UPDATE t_post SET view_count = 5 + (id * 7 % 60) WHERE id <= 30;
 
 UPDATE t_post p
   SET p.reply_count = (SELECT COUNT(*) FROM t_reply r WHERE r.post_id = p.id AND r.deleted = 0);
 
--- ---------------------------------------------------------------------
--- 重置自增（让下次插入从最大值+1 开始，避免与种子 id 冲突）
--- ---------------------------------------------------------------------
 ALTER TABLE t_user           AUTO_INCREMENT = 100;
 ALTER TABLE t_board          AUTO_INCREMENT = 100;
 ALTER TABLE t_post           AUTO_INCREMENT = 100;
@@ -162,6 +122,3 @@ ALTER TABLE t_reply          AUTO_INCREMENT = 100;
 ALTER TABLE t_private_message AUTO_INCREMENT = 100;
 ALTER TABLE t_post_like AUTO_INCREMENT = 100;
 ALTER TABLE t_post_watch AUTO_INCREMENT = 100;
-
--- 敏感词不在本文件里：词表由 sql/03_sensitive_words.sql 单独导入，
--- 生成脚本见 scripts/build-sensitive-words.ps1。

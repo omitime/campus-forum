@@ -1,11 +1,3 @@
--- =====================================================================
--- 校园论坛社区 · 敏感词库（由 scripts/build-sensitive-words.ps1 生成，勿手改）
--- 来源：https://github.com/konsheng/Sensitive-lexicon （MIT License）
--- 分类：广告 / 色情 / 暴恐 / 涉枪涉爆；已过滤通用词、短英文词和超长词
--- 词条数：1091
--- 用法：mysql -u root -p campus_forum < 03_sensitive_words.sql
--- =====================================================================
-
 USE campus_forum;
 
 DELETE FROM t_sensitive_word;

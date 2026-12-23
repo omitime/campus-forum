@@ -89,14 +89,6 @@ foreach ($file in $sourceFiles) {
 
 $sorted = $words | Sort-Object
 $builder = New-Object System.Text.StringBuilder
-[void]$builder.AppendLine('-- =====================================================================')
-[void]$builder.AppendLine('-- 校园论坛社区 · 敏感词库（由 scripts/build-sensitive-words.ps1 生成，勿手改）')
-[void]$builder.AppendLine('-- 来源：https://github.com/konsheng/Sensitive-lexicon （MIT License）')
-[void]$builder.AppendLine('-- 分类：广告 / 色情 / 暴恐 / 涉枪涉爆；已过滤通用词、短英文词和超长词')
-[void]$builder.AppendLine("-- 词条数：$($sorted.Count)")
-[void]$builder.AppendLine('-- 用法：mysql -u root -p campus_forum < 03_sensitive_words.sql')
-[void]$builder.AppendLine('-- =====================================================================')
-[void]$builder.AppendLine()
 [void]$builder.AppendLine('USE campus_forum;')
 [void]$builder.AppendLine()
 [void]$builder.AppendLine('DELETE FROM t_sensitive_word;')

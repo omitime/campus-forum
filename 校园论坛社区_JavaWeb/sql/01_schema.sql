@@ -1,21 +1,9 @@
--- =====================================================================
--- 校园论坛社区 · 数据库建表脚本
--- 数据库：MySQL 5.7+ / 8.0
--- 字符集：utf8mb4（支持中文、emoji）
--- 用法：mysql -u root -p < 01_schema.sql
---       或先在 MySQL 里执行：CREATE DATABASE campus_forum ... 再导入
--- =====================================================================
-
 CREATE DATABASE IF NOT EXISTS campus_forum
   DEFAULT CHARACTER SET utf8mb4
   DEFAULT COLLATE utf8mb4_general_ci;
 
 USE campus_forum;
 
--- ---------------------------------------------------------------------
--- 用户表
--- role 取值：'USER'（学生） / 'ADMIN'（管理员）
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_user;
 CREATE TABLE t_user (
   id            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -28,9 +16,6 @@ CREATE TABLE t_user (
   UNIQUE KEY uk_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
 
--- ---------------------------------------------------------------------
--- 版块表
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_board;
 CREATE TABLE t_board (
   id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -40,11 +25,6 @@ CREATE TABLE t_board (
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='版块表';
 
--- ---------------------------------------------------------------------
--- 帖子表
--- pinned   ：置顶；featured：加精；deleted：软删除标记
--- reply_count / view_count：冗余统计字段，由 DAO 维护
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_post;
 CREATE TABLE t_post (
   id              BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -68,10 +48,6 @@ CREATE TABLE t_post (
   KEY idx_search (title, content(191))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='帖子表';
 
--- ---------------------------------------------------------------------
--- 回复表
--- floor：楼层号（同一帖子内从 1 递增）
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_reply;
 CREATE TABLE t_reply (
   id         BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -86,9 +62,6 @@ CREATE TABLE t_reply (
   KEY idx_author (author_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='回复表';
 
--- ---------------------------------------------------------------------
--- 敏感词表
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_sensitive_word;
 CREATE TABLE t_sensitive_word (
   id         BIGINT      NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -98,10 +71,6 @@ CREATE TABLE t_sensitive_word (
   UNIQUE KEY uk_word (word)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='敏感词表';
 
--- ---------------------------------------------------------------------
--- 私信表（同学之间的私聊消息）
--- is_read：接收人是否已读（0 未读 / 1 已读）
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_private_message;
 CREATE TABLE t_private_message (
   id           BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -115,9 +84,6 @@ CREATE TABLE t_private_message (
   KEY idx_private_to (to_user_id, is_read)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='私信表';
 
--- ---------------------------------------------------------------------
--- 帖子点赞表（一人对一帖只能点赞一次，取消即删行）
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_post_like;
 CREATE TABLE t_post_like (
   id         BIGINT     NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -130,9 +96,6 @@ CREATE TABLE t_post_like (
   KEY idx_like_time (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='帖子点赞表';
 
--- ---------------------------------------------------------------------
--- 帖子插眼表（插眼 = 关注这个帖子；一人对一帖只能插眼一次）
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_post_watch;
 CREATE TABLE t_post_watch (
   id         BIGINT     NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -145,11 +108,6 @@ CREATE TABLE t_post_watch (
   KEY idx_watch_time (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='帖子插眼表';
 
--- ---------------------------------------------------------------------
--- 通知已读记录表：记录某用户读过哪条通知（评论 / 点赞 / 插眼）
--- notice_type 取值：comment / like / watch
--- notice_id 对应 t_reply.id / t_post_like.id / t_post_watch.id
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_notice_read;
 CREATE TABLE t_notice_read (
   user_id     BIGINT      NOT NULL COMMENT '用户 id',
@@ -159,10 +117,6 @@ CREATE TABLE t_notice_read (
   PRIMARY KEY (user_id, notice_type, notice_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='通知已读记录表';
 
--- ---------------------------------------------------------------------
--- 系统通知表：管理员对帖子置顶 / 加精 / 删除后写给作者
--- notice_type 取值：pin / feature / delete
--- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS t_system_notice;
 CREATE TABLE t_system_notice (
   id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
